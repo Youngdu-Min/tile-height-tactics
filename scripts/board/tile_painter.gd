@@ -87,6 +87,27 @@ func arrow(cell: Vector2i, height: float, direction: Vector2i, color: Color) -> 
 		Vector3(tip.x, top, tip.y), Vector3(neck.x - side.x, top, neck.y - side.y)], color)
 
 
+## 두 칸의 경계를 따라 턱의 옆면에 세운 띠. direction 은 낮은 칸 쪽이다.
+func wall_strip(edge: Vector2, direction: Vector2, bottom: float, top: float, width: float, color: Color) -> void:
+	var base: Vector2 = edge + direction * LIFT
+	var side: Vector2 = direction.orthogonal() * width * 0.5
+	quad([Vector3(base.x + side.x, bottom + LIFT, base.y + side.y), Vector3(base.x + side.x, top + LIFT, base.y + side.y),
+		Vector3(base.x - side.x, top + LIFT, base.y - side.y), Vector3(base.x - side.x, bottom + LIFT, base.y - side.y)], color)
+
+
+## 윗면에 눕힌 4분의 1 호. quarter 는 0~3 이고 바깥쪽 모서리를 감싼다.
+func corner_arc(center: Vector3, quarter: int, radius: float, width: float, color: Color) -> void:
+	const SEGMENTS: int = 6
+	var base: Vector3 = center + Vector3.UP * LIFT
+	for index: int in SEGMENTS:
+		var from: Vector2 = Vector2.from_angle((quarter + float(index) / SEGMENTS) * PI / 2.0)
+		var to: Vector2 = Vector2.from_angle((quarter + float(index + 1) / SEGMENTS) * PI / 2.0)
+		var outer: float = radius + width / 2.0
+		var inner: float = radius - width / 2.0
+		quad([base + Vector3(from.x, 0.0, from.y) * outer, base + Vector3(to.x, 0.0, to.y) * outer,
+			base + Vector3(to.x, 0.0, to.y) * inner, base + Vector3(from.x, 0.0, from.y) * inner], color)
+
+
 func ring(center: Vector3, radius: float, width: float, color: Color, blink: float = 0.0, is_dashed: bool = false) -> void:
 	const SEGMENTS: int = 24
 	for index: int in SEGMENTS:

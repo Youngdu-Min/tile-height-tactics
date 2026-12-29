@@ -1,6 +1,6 @@
 class_name BoardOverlay
 extends Control
-## 보드 위에 언제나 보여야 하는 표시(체력 칸, 경로선, 프리뷰 화살표)를 2D로 겹쳐 그리고, 보드의 마우스 입력을 받는다.
+## 보드 위에 언제나 보여야 하는 표시(체력 칸, 프리뷰 화살표)를 2D로 겹쳐 그리고, 보드의 마우스 입력을 받는다.
 
 signal cell_hovered(cell: Vector2i)
 signal cell_clicked(cell: Vector2i)
@@ -62,8 +62,6 @@ func _draw_marks(marks: BoardMarks) -> void:
 	if marks.preview:
 		for cell: Vector2i in marks.preview.new_heights:
 			_draw_new_height(cell, marks.preview.new_heights[cell])
-	if marks.walk.size() > 1:
-		_draw_walk(marks.walk)
 	for line: ThreatMap.BlockedLine in marks.threat.blocked_lines:
 		_draw_blocked(line, BLOCKED)
 	if marks.blocked_shot:
@@ -87,21 +85,6 @@ func _draw_new_height(cell: Vector2i, height: int) -> void:
 	draw_colored_polygon(corners, Color(NEW_HEIGHT, 0.3))
 	for index: int in 4:
 		draw_dashed_line(corners[index], corners[(index + 1) % 4], NEW_HEIGHT, 2.0, 5.0)
-
-
-## 도착 칸까지 선 하나. 중간 칸은 점만 찍는다.
-func _draw_walk(walk: Array[Vector2i]) -> void:
-	const LINE: Color = Color("eafff2")
-	var points: PackedVector2Array = []
-	for cell: Vector2i in walk:
-		points.append(_screen(cell))
-	draw_polyline(points, Color(0.0, 0.0, 0.0, 0.6), 7.0, true)
-	draw_polyline(points, LINE, 3.0, true)
-	for index: int in range(1, points.size() - 1):
-		draw_circle(points[index], 3.5, LINE, true, -1.0, true)
-	var angle: float = (points[-1] - points[-2]).angle()
-	Glyphs.arrow_head(self, points[-1] + Vector2.from_angle(angle) * 3.0, angle, 17.0, Color(0.0, 0.0, 0.0, 0.6))
-	Glyphs.arrow_head(self, points[-1], angle, 12.0, LINE)
 
 
 ## 막힌 경로는 막은 칸 앞에서 끝나고, 막은 자리에 충돌 표시가 찍힌다.

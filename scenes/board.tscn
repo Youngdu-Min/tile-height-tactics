@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/board/camera_rig.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/board/tile_painter.gd" id="3"]
 [ext_resource type="Shader" path="res://shaders/decal.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shaders/walk_hidden.gdshader" id="5"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -16,6 +17,17 @@ ambient_light_energy = 0.4
 shader = ExtResource("4")
 
 [sub_resource type="ArrayMesh" id="painter_mesh"]
+
+[sub_resource type="ShaderMaterial" id="walk_hidden"]
+render_priority = 1
+shader = ExtResource("5")
+
+[sub_resource type="ShaderMaterial" id="walk"]
+render_priority = 1
+next_pass = SubResource("walk_hidden")
+shader = ExtResource("4")
+
+[sub_resource type="ArrayMesh" id="walk_mesh"]
 
 [sub_resource type="StandardMaterial3D" id="water"]
 render_priority = 1
@@ -75,6 +87,12 @@ environment = SubResource("environment")
 material_override = SubResource("decal")
 cast_shadow = 0
 mesh = SubResource("painter_mesh")
+script = ExtResource("3")
+
+[node name="WalkPainter" type="MeshInstance3D" parent="Grid"]
+material_override = SubResource("walk")
+cast_shadow = 0
+mesh = SubResource("walk_mesh")
 script = ExtResource("3")
 
 [node name="Flood" type="MeshInstance3D" parent="Grid"]

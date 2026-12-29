@@ -38,6 +38,7 @@ var m_ghosts: Array[UnitView] = []
 @onready var m_unit_root: Node3D = $Grid/Units
 @onready var m_ghost_root: Node3D = $Grid/Ghosts
 @onready var m_painter: TilePainter = $Grid/TilePainter
+@onready var m_walk_painter: TilePainter = $Grid/WalkPainter
 @onready var m_flood: MeshInstance3D = $Grid/Flood
 @onready var m_projectile: MeshInstance3D = $Grid/Projectile
 
@@ -78,6 +79,7 @@ func _process(delta: float) -> void:
 		_place_units()
 		if timeline:
 			_paint()
+		_paint_walk()
 
 
 ## 새 전투: 유닛 모델을 다시 만든다.
@@ -319,6 +321,46 @@ func _paint_choices() -> void:
 		var goal: Vector2i = marks.walk[-1]
 		m_painter.fill(goal, _top(goal), Color(0.35, 0.92, 0.57, 0.4), 0.22)
 		m_painter.border(goal, _top(goal), [], 0.06, Color("8cffb8"))
+
+
+## 이동 경로. 네 모서리 선이 계속 움직이므로 매 프레임 다시 그린다.
+func _paint_walk() -> void:
+	const LINE: Color = Color("eafff2")
+	const SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
+	m_walk_painter.begin()
+	if not timeline and marks and marks.walk.size() > 1:
+		_paint_walk_line(marks.walk, 0.13, SHADE)
+		_paint_walk_line(marks.walk, 0.06, LINE)
+		for cell: Vector2i in marks.walk.slice(1, -1):
+			m_walk_painter.ring(top_center(cell), 0.065, 0.065, LINE)
+		_paint_goal_corners(marks.walk[-1], 0.13, SHADE)
+		_paint_goal_corners(marks.walk[-1], 0.06, LINE)
+	m_walk_painter.finish()
+
+
+## 높이가 다른 칸 사이는 경계에서 수직으로 꺾고, 도착 칸에는 들어가지 않고 경계에서 끝낸다.
+func _paint_walk_line(walk: Array[Vector2i], width: float, color: Color) -> void:
+	for index: int in range(1, walk.size()):
+		var from: Vector2 = Vector2(walk[index - 1]) + Vector2(0.5, 0.5)
+		var to: Vector2 = Vector2(walk[index]) + Vector2(0.5, 0.5)
+		var edge: Vector2 = (from + to) / 2.0
+		var from_top: float = _top(walk[index - 1])
+		var to_top: float = _top(walk[index])
+		m_walk_painter.strip(from, edge, from_top, width, color)
+		if not is_equal_approx(from_top, to_top):
+			var lower_side: Vector2 = to - from if to_top < from_top else from - to
+			m_walk_painter.wall_strip(edge, lower_side, minf(from_top, to_top), maxf(from_top, to_top), width, color)
+		if index < walk.size() - 1:
+			m_walk_painter.strip(edge, to, to_top, width, color)
+
+
+## 도착 칸 테두리 바깥의 네 모서리 선. 이 선만 커졌다 작아졌다 한다.
+func _paint_goal_corners(cell: Vector2i, width: float, color: Color) -> void:
+	const RADIUS: float = 0.2
+	var reach: float = lerpf(0.56, 0.7, 0.5 + 0.5 * sin(Time.get_ticks_msec() / 340.0)) - RADIUS
+	for corner: int in 4:
+		var offset: Vector2 = Vector2.ONE.rotated(corner * PI / 2.0) * reach
+		m_walk_painter.corner_arc(top_center(cell) + Vector3(offset.x, 0.0, offset.y), corner, RADIUS, width, color)
 
 
 func _paint_preview(preview: ActionPreview) -> void:
