@@ -49,12 +49,12 @@
    "marksman",
    "raise"
   ],
-  "goal": "적 3기를 처치하라.",
+  "goal": "적 4기를 처치하라.",
   "note": "못 죽이는 턴에는 융기로 공격을 끊어라.",
   "flood": false,
   "heights": [
    [2,2,2,2,2,2,2,2],
-   [2,2,0,0,0,0,2,2],
+   [3,2,0,0,0,0,2,3],
    [2,2,2,2,2,2,2,2],
    [2,2,2,2,2,2,2,2],
    [2,2,2,2,2,2,2,2],
@@ -70,7 +70,8 @@
   "enemies": [
    ["melee", 3, 5],
    ["melee", 4, 5],
-   ["direct", 6, 1]
+   ["direct", 0, 1],
+   ["direct", 7, 1]
   ]
  },
  {
@@ -121,7 +122,7 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
+  "turn_limit": 4,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -139,7 +140,7 @@
   "note": "경로의 타일을 올리면 돌진이 멈춘다.",
   "flood": false,
   "heights": [
-   [2,2,2,2,2,2,2,2],
+   [3,2,2,2,2,2,3,2],
    [2,2,2,2,2,2,2,2],
    [2,2,2,2,2,2,2,2],
    [2,2,2,2,2,2,2,2],
@@ -164,9 +165,13 @@
    "sapper": [4,6]
   },
   "enemies": [
-   ["melee", 4, 3],
-   ["charge", 2, 2],
-   ["charge", 5, 2]
+   ["charge", 3, 3],
+   ["charge", 1, 1],
+   ["melee", 4, 5],
+   ["direct", 6, 0],
+   ["direct", 0, 0],
+   ["arc", 5, 1],
+   ["arc", 3, 1]
   ]
  },
  {
@@ -176,7 +181,7 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
+  "turn_limit": 4,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -215,10 +220,11 @@
    "sapper": [4,6]
   },
   "enemies": [
-   ["charge", 3, 2],
-   ["melee", 4, 2],
-   ["direct", 5, 2],
-   ["melee", 6, 2]
+   ["charge", 2, 4],
+   ["direct", 3, 4],
+   ["melee", 4, 4],
+   ["melee", 5, 4],
+   ["arc", 5, 1]
   ]
  },
  {
@@ -326,7 +332,7 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
+  "turn_limit": 5,
   "deck": {
    "raise": 2,
    "lower": 2,
@@ -340,7 +346,7 @@
    "quake2": 2
   },
   "unlock": [],
-  "goal": "협곡 너머 적 6기를 처치하라.",
+  "goal": "협곡 너머 적 7기를 처치하라.",
   "note": "남북 끝 다리로만 건넌다.",
   "flood": false,
   "heights": [
@@ -361,11 +367,12 @@
   },
   "enemies": [
    ["melee", 2, 5],
-   ["melee", 5, 2],
-   ["direct", 1, 1],
+   ["melee", 6, 5],
+   ["direct", 7, 2],
+   ["direct", 6, 7],
    ["arc", 6, 6],
-   ["charge", 4, 0],
-   ["charge", 3, 7]
+   ["charge", 5, 6],
+   ["charge", 6, 0]
   ]
  },
  {
