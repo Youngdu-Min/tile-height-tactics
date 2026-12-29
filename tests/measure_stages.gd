@@ -1,9 +1,10 @@
 extends SceneTree
 ## 스테이지별 난이도 측정. 규칙만 실행하고 화면은 쓰지 않는다.
 ## 실행: godot --headless --path . -s res://tests/measure_stages.gd -- <스테이지 번호 1~9> <판 수>
-## random = 아무 행동이나 함, weapons = 카드 없이 최선의 한 수, cards = 카드까지 포함해 최선의 한 수
+## random = 아무 행동이나 함, weapons = 카드 없이 최선의 한 수, cards = 카드까지 포함해 최선의 한 수,
+## cards_only = 무기 없이 이동과 카드만으로 최선의 한 수
 
-const MODES: Array[String] = ["random", "weapons", "cards"]
+const MODES: Array[String] = ["random", "weapons", "cards", "cards_only"]
 const RANDOM_GAMES_PER_GAME: int = 20
 
 var m_scratch: Battle
@@ -28,7 +29,7 @@ func _init() -> void:
 				if mode == "random":
 					_play_random(battle)
 				else:
-					_play_greedy(battle, mode == "cards")
+					_play_greedy(battle, mode != "cards_only", mode != "weapons")
 				battle.end_turn()
 			var metrics: Dictionary = battle.metrics()
 			kills += metrics.kills
@@ -41,27 +42,29 @@ func _init() -> void:
 						lost_hp += unit.max_hp - unit.hp
 		print("%d %s games=%d wins=%d avg_turn=%.1f avg_lost_hp=%.1f kills=%d env=%d first_turn_choices=%d" % [
 			stage_index + 1, mode, games, wins, float(turns) / maxi(wins, 1), float(lost_hp) / maxi(wins, 1),
-			kills, environment_kills, _plans(Battle.new(stage_index).state, true, false).size()])
+			kills, environment_kills, _plans(Battle.new(stage_index).state, true, true, false).size()])
 	quit()
 
 
 ## 계획 하나 = [유닛 번호(-1이면 카드), 이동할 칸, 행동, 대상 칸들]
-func _plans(state: BattleState, has_cards: bool, is_compound: bool) -> Array[Array]:
+func _plans(state: BattleState, has_weapons: bool, has_cards: bool, is_compound: bool) -> Array[Array]:
 	var plans: Array[Array] = []
 	for unit: BattleUnit in state.alive_units(true):
-		if WeaponRules.can_use(state, unit):
-			for target: Vector2i in WeaponRules.targets(state, unit):
-				plans.append([unit.id, unit.cell, unit.type, [target]])
+		if has_weapons and WeaponRules.can_use(state, unit):
+			for weapon: StringName in WeaponRules.OF[unit.type]:
+				for target: Vector2i in WeaponRules.targets(state, unit, weapon):
+					plans.append([unit.id, unit.cell, weapon, [target]])
 		if Movement.can_move(state, unit):
 			for cell: Vector2i in Movement.reach(state, unit, Balance.PLAYER_MOVE):
 				if cell == unit.cell:
 					continue
 				plans.append([unit.id, cell, &"", []])
-				if is_compound:
+				if has_weapons and is_compound:
 					var old_cell: Vector2i = unit.cell
 					unit.cell = cell
-					for target: Vector2i in WeaponRules.targets(state, unit):
-						plans.append([unit.id, cell, unit.type, [target]])
+					for weapon: StringName in WeaponRules.OF[unit.type]:
+						for target: Vector2i in WeaponRules.targets(state, unit, weapon):
+							plans.append([unit.id, cell, weapon, [target]])
 					unit.cell = old_cell
 	if not has_cards:
 		return plans
@@ -99,7 +102,7 @@ func _execute(battle: Battle, plan: Array) -> void:
 
 func _play_random(battle: Battle) -> void:
 	while randf() > 0.1:
-		var plans: Array[Array] = _plans(battle.state, true, false)
+		var plans: Array[Array] = _plans(battle.state, true, true, false)
 		if plans.is_empty():
 			return
 		# 카드 칸 수에 쏠리지 않게 행동 종류를 먼저 고른다.
@@ -109,11 +112,11 @@ func _play_random(battle: Battle) -> void:
 		_execute(battle, kinds[kinds.keys().pick_random()].pick_random())
 
 
-func _play_greedy(battle: Battle, has_cards: bool) -> void:
+func _play_greedy(battle: Battle, has_weapons: bool, has_cards: bool) -> void:
 	while not battle.state.alive_units(false).is_empty():
 		var best: Array = []
 		var best_score: float = _score(battle.state, [])
-		for plan: Array in _plans(battle.state, has_cards, true):
+		for plan: Array in _plans(battle.state, has_weapons, has_cards, true):
 			var score: float = _score(battle.state, plan) + randf() * 2.0
 			if score > best_score + 2.0:
 				best_score = score

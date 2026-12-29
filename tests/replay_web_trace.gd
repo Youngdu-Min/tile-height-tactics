@@ -3,6 +3,7 @@ extends SceneTree
 ## 실행: godot --headless --path . -s res://tests/replay_web_trace.gd
 
 const TRACE_PATH: String = "res://tests/web_trace.txt"
+const STAGES_PATH: String = "res://tests/web_stages.json"
 const MAX_REPORTS: int = 5
 const ARROWS: Dictionary[Vector2i, String] = {
 	Vector2i.ZERO: "", Vector2i.UP: "↑", Vector2i.RIGHT: "→", Vector2i.DOWN: "↓", Vector2i.LEFT: "←",
@@ -14,6 +15,8 @@ var m_battle: Battle
 func _init() -> void:
 	var line_number: int = 0
 	var mismatches: int = 0
+	# 기록은 웹판 배치로 만들었으므로 지금 게임의 stages.json 대신 그때 배치로 재생한다.
+	StageCatalog.s_stages.assign(JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH)))
 	var battles: int = 0
 	var action: String = ""
 	for line: String in FileAccess.get_file_as_string(TRACE_PATH).split("\n", false):
