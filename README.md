@@ -1,0 +1,53 @@
+# 타일 높낮이 전술 게임
+
+8×8 타일의 높이를 올리고 내려 적을 떨어뜨리는 턴제 전술 퍼즐입니다. 유닛의 무기와 카드로 지형을 바꾸고, 제한 턴 안에 적을 전멸시키면 승리합니다. 스테이지는 9개입니다.
+
+개발 중인 버전입니다. 아직 소리와 진행 저장이 없습니다.
+
+## 실행
+
+- **Windows(64비트):** [릴리즈 페이지](https://github.com/Youngdu-Min/tile-height-tactics/releases)에서 zip을 받아 압축을 풀고 `tile-height-tactics.exe`를 실행합니다. 서명하지 않은 파일이라 Windows SmartScreen 경고가 나올 수 있습니다.
+- **소스에서 실행:** Godot 4.8에서 `project.godot`을 열고 F5를 누릅니다.
+
+## 조작
+
+| 입력 | 동작 |
+| --- | --- |
+| 왼쪽 클릭 | 선택, 이동, 공격, 적 정보 |
+| 오른쪽 클릭, Esc | 취소 |
+| Backspace | 턴 종료 |
+| Q / E | 시점 회전 |
+| Space | 납작 뷰 |
+| Tab | 높이 숫자 |
+| A | 연출 켜기/끄기 |
+| I | 적 예고 목록 |
+| P | 보조 패널 |
+| ? | 도움말 |
+
+## 기본 규칙
+
+- 한 턴은 내 턴(이동 1, 무기 1, 카드) → 홍수 → 적 공격 → 적 이동 → 새 예고 순서입니다.
+- 2층 이상 떨어지거나 물에 잠기면 즉사합니다. 아군도 같습니다.
+- 빨간 칸은 적이 다음에 공격할 자리입니다.
+
+## 개발
+
+규칙 점검(불일치 0이어야 함):
+
+```
+godot --headless --path . -s res://tests/replay_web_trace.gd
+```
+
+## 에셋 크레딧
+
+| 에셋 | 만든 곳 | 라이선스 |
+| --- | --- | --- |
+| 캐릭터와 무기 3D 모델 (`assets/models`) | KayKit Adventurers·Skeletons, Kay Lousberg (www.kaylousberg.com) | CC0 1.0 |
+| 나눔고딕 | NHN Corporation | SIL OFL 1.1 |
+| 아이콘 (`assets/icons`) | AI로 생성 | AI 생성 이미지 |
+
+Godot Engine으로 만들었습니다(MIT License, https://godotengine.org/license).
+
+## 라이선스
+
+코드는 [MIT License](LICENSE)입니다. 글꼴, 3D 모델 등 에셋은 위 표의 라이선스를 따릅니다.

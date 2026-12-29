@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/board/board_view.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/board/camera_rig.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/board/tile_painter.gd" id="3"]
+[ext_resource type="Shader" path="res://shaders/decal.gdshader" id="4"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.09, 0.09, 0.105, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.93, 1, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="ShaderMaterial" id="decal"]
+shader = ExtResource("4")
+
+[sub_resource type="ArrayMesh" id="painter_mesh"]
+
+[sub_resource type="StandardMaterial3D" id="water"]
+render_priority = 1
+transparency = 1
+albedo_color = Color(0.16, 0.49, 0.94, 0.6)
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="flood_mesh"]
+material = SubResource("water")
+size = Vector3(7.98, 1, 7.98)
+
+[sub_resource type="StandardMaterial3D" id="projectile"]
+shading_mode = 0
+albedo_color = Color(1, 0.93, 0.6, 1)
+
+[sub_resource type="SphereMesh" id="projectile_mesh"]
+material = SubResource("projectile")
+radius = 0.08
+height = 0.16
+
+[node name="Board" type="Node3D"]
+script = ExtResource("1")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Pivot" type="Node3D" parent="CameraRig"]
+
+[node name="Camera" type="Camera3D" parent="CameraRig/Pivot"]
+projection = 1
+current = true
+size = 11.0
+far = 80.0
+
+[node name="Sun" type="DirectionalLight3D" parent="CameraRig"]
+transform = Transform3D(0.843661, 0.449745, -0.293198, -0.000000, 0.546119, 0.837708, 0.536875, -0.706742, 0.460739, 0, 0, 0)
+light_energy = 0.95
+shadow_enabled = true
+shadow_opacity = 0.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Grid" type="Node3D" parent="."]
+
+[node name="Tiles" type="Node3D" parent="Grid"]
+
+[node name="Units" type="Node3D" parent="Grid"]
+
+[node name="Ghosts" type="Node3D" parent="Grid"]
+
+[node name="Numbers" type="Node3D" parent="Grid"]
+
+[node name="TilePainter" type="MeshInstance3D" parent="Grid"]
+material_override = SubResource("decal")
+cast_shadow = 0
+mesh = SubResource("painter_mesh")
+script = ExtResource("3")
+
+[node name="Flood" type="MeshInstance3D" parent="Grid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+visible = false
+cast_shadow = 0
+mesh = SubResource("flood_mesh")
+
+[node name="Projectile" type="MeshInstance3D" parent="Grid"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("projectile_mesh")

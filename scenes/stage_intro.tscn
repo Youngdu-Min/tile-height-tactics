@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/stage_intro.gd" id="1"]
+
+[node name="StageIntro" type="ColorRect"]
+color = Color(0, 0, 0, 0.8)
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+custom_minimum_size = Vector2(620, 0)
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Box"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Box/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+
+[node name="Goal" type="Label" parent="Box/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"SubHeading"
+autowrap_mode = 2
+
+[node name="Note" type="Label" parent="Box/Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 13
+theme_override_constants/line_spacing = 5
+autowrap_mode = 2
+
+[node name="Unlocked" type="Label" parent="Box/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"SubHeading"
+text = "새로 열림"
+
+[node name="Rows" type="GridContainer" parent="Box/Column"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Box/Column"]
+theme_override_constants/separation = 8
+
+[node name="Start" type="Button" parent="Box/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "시작"
+
+[node name="StageList" type="Button" parent="Box/Column/Buttons"]
+unique_name_in_owner = true
+focus_mode = 0
+text = "스테이지 선택"

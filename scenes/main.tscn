@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/board.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/board/board_overlay.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/side_panel.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/action_bar.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/result_panel.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/stage_intro.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/stage_select.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/help_dialog.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_card.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/tile_info.tscn" id="12"]
+[ext_resource type="Script" path="res://scripts/ui/unit_roster.gd" id="13"]
+
+[node name="BattleScreen" type="Node"]
+script = ExtResource("1")
+
+[node name="Board" parent="." instance=ExtResource("2")]
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="Overlay" type="Control" parent="Ui"]
+unique_name_in_owner = true
+script = ExtResource("3")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" parent="Ui" instance=ExtResource("4")]
+unique_name_in_owner = true
+
+[node name="Roster" type="VBoxContainer" parent="Ui"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 56.0
+theme_override_constants/separation = 4
+script = ExtResource("13")
+
+[node name="EnemyCard" parent="Ui" instance=ExtResource("11")]
+unique_name_in_owner = true
+visible = false
+
+[node name="TileInfo" parent="Ui" instance=ExtResource("12")]
+unique_name_in_owner = true
+visible = false
+
+[node name="SidePanel" parent="Ui" instance=ExtResource("5")]
+unique_name_in_owner = true
+visible = false
+
+[node name="ActionBar" parent="Ui" instance=ExtResource("6")]
+unique_name_in_owner = true
+
+[node name="ResultPanel" parent="Ui" instance=ExtResource("7")]
+unique_name_in_owner = true
+visible = false
+
+[node name="StageIntro" parent="Ui" instance=ExtResource("8")]
+unique_name_in_owner = true
+visible = false
+
+[node name="StageSelect" parent="Ui" instance=ExtResource("9")]
+unique_name_in_owner = true
+visible = false
+
+[node name="HelpDialog" parent="Ui" instance=ExtResource("10")]
+unique_name_in_owner = true
+visible = false
+

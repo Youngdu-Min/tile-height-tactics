@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/roster_row.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/pip_row.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/icons/move.svg" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+bg_color = Color(0.125, 0.125, 0.145, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.345, 0.345, 0.384, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.2, 0.2, 0.235, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.6, 0.65, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="selected"]
+bg_color = Color(0.25, 0.23, 0.13, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.835, 0.29, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.2, 0.23, 0.29, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.93, 1, 1)
+ambient_light_energy = 0.55
+
+[node name="RosterRow" type="Button"]
+custom_minimum_size = Vector2(152, 56)
+focus_mode = 0
+toggle_mode = true
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/disabled = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("selected")
+theme_override_styles/hover_pressed = SubResource("selected")
+script = ExtResource("1")
+
+[node name="Stage" type="SubViewport" parent="."]
+unique_name_in_owner = true
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(96, 96)
+
+[node name="Camera" type="Camera3D" parent="Stage"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.58, 0.78, 1.6)
+environment = SubResource("environment")
+fov = 24.0
+
+[node name="Light" type="DirectionalLight3D" parent="Stage"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
+
+[node name="Row" type="HBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Column" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Row/Column"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Move" type="TextureRect" parent="Row/Column/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Weapon" type="TextureRect" parent="Row/Column/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hp" type="Control" parent="Row/Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("2")
+pip_size = Vector2(7, 9)
+color = Color(0.286, 0.627, 1, 1)

@@ -1,0 +1,10 @@
+.godot/
+
+# 빌드 결과물
+/build/
+*.pck
+*.zip
+
+# export 비밀번호와 서명 키
+export_credentials.cfg
+*.keystore

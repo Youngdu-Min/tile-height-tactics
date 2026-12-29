@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/stage_select.gd" id="1"]
+
+[node name="StageSelect" type="ColorRect"]
+color = Color(0, 0, 0, 0.8)
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -320.0
+offset_right = 520.0
+offset_bottom = 320.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Box"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Box/Column"]
+theme_type_variation = &"Heading"
+text = "스테이지 선택"
+
+[node name="Description" type="Label" parent="Box/Column"]
+theme_override_font_sizes/font_size = 12
+text = "진행은 저장되지 않는다."
+
+[node name="Scroll" type="ScrollContainer" parent="Box/Column"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="GridContainer" parent="Box/Column/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="UnlockAll" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+focus_mode = 0
+text = "전부 열기 (개발용)"
