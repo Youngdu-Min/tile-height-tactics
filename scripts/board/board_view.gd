@@ -325,7 +325,7 @@ func _paint() -> void:
 		_paint_threat(marks.threat)
 		if marks.hover_cell != BoardMarks.NO_CELL:
 			m_painter.border(marks.hover_cell, _top(marks.hover_cell), [], 0.035, Color(1.0, 1.0, 1.0, 0.8))
-	_paint_unit_rings()
+	_paint_stuns()
 	m_painter.finish()
 	m_hidden_painter.finish()
 	_update_see_through()
@@ -413,8 +413,6 @@ func _paint_preview(preview: ActionPreview) -> void:
 		m_painter.crack(cell, _top(cell), preview.new_cracks[cell], 0.05, Color(1.0, 0.84, 0.35, 0.5), 0.5)
 	for unit_id: int in preview.stunned_ids:
 		_paint_stun(top_center(state.units[unit_id].cell), 0.5, 0.5)
-	for unit_id: int in preview.bound_ids:
-		_paint_bind(top_center(state.units[unit_id].cell), 0.45, 0.55)
 
 
 func _paint_area(cells: Array[Vector2i], color: Color, alpha: float, blink: float = 0.22) -> void:
@@ -523,26 +521,15 @@ func _paint_water() -> void:
 			m_painter.fill(cell, _top(cell), Color(1.0, 1.0, 0.82, 0.85 * (1.0 - elapsed)))
 
 
-func _paint_unit_rings() -> void:
+func _paint_stuns() -> void:
 	for unit: BattleUnit in state.units:
-		if unit.is_dead or rig.is_flat:
-			continue
-		var feet: Vector3 = m_units[unit.id].position
-		m_painter.ring(feet, 0.34, 0.07, UnitView.PLAYER_COLOR if unit.is_player else UnitView.ENEMY_COLOR)
-		if state.is_stunned(unit):
-			_paint_stun(feet, 1.0, 0.0)
-		if state.is_bound(unit):
-			_paint_bind(feet, 1.0, 0.0)
+		if not unit.is_dead and not rig.is_flat and state.is_stunned(unit):
+			_paint_stun(m_units[unit.id].position, 1.0, 0.0)
 
 
 ## 경직: 머리를 두른 노란 점선 고리
 func _paint_stun(feet: Vector3, alpha: float, blink: float) -> void:
 	m_painter.ring(feet + Vector3.UP * 0.78, 0.4, 0.07, Color(STUN, alpha), blink, true)
-
-
-## 속박: 발밑의 청록 점선 고리. 몸을 감는 사슬은 UnitView 가 보여 준다.
-func _paint_bind(feet: Vector3, alpha: float, blink: float) -> void:
-	m_painter.ring(feet, 0.47, 0.07, Color(BIND, alpha), blink, true)
 
 
 func _top(cell: Vector2i) -> float:
