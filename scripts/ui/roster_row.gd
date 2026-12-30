@@ -1,6 +1,6 @@
 class_name RosterRow
 extends Button
-## 아군 한 명: 초상화, 이름, 체력, 이번 턴에 남은 이동·무기. 고르면 통째로 커지며 무기 버튼이 나온다.
+## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동, 체력, 무기. 고르면 통째로 커지며 무기 버튼이 나온다.
 
 signal action_chosen(action_id: StringName)
 ## 무기 버튼. 빈 이름이면 아무 버튼에도 올라가 있지 않다.
@@ -9,7 +9,7 @@ signal action_hovered(action_id: StringName)
 const BUTTON_SCENE: PackedScene = preload("res://scenes/action_button.tscn")
 const HEIGHT: float = 56.0
 const OPEN_HEIGHT: float = 80.0
-const WIDTH: float = 193.0
+const WIDTH: float = 171.0
 const PADDING: float = 8.0
 const OPEN_TIME: float = 0.18
 const USED: Color = Color(1.0, 1.0, 1.0, 0.2)
@@ -79,7 +79,7 @@ func _resize(openness: float) -> void:
 	var height: float = lerpf(HEIGHT, OPEN_HEIGHT, openness)
 	%Portrait.custom_minimum_size = Vector2.ONE * (height - PADDING)
 	%Name.add_theme_font_size_override(&"font_size", roundi(lerpf(13.0, 16.0, openness)))
-	%Hp.resize_pips(Vector2(7.0, 9.0).lerp(Vector2(8.0, 12.0), openness))
+	%Hp.resize_pips(Vector2(7.0, 9.0).lerp(Vector2(9.0, 12.0), openness))
 	custom_minimum_size = Vector2(lerpf(WIDTH, $Row.get_combined_minimum_size().x + PADDING, openness), height)
 
 

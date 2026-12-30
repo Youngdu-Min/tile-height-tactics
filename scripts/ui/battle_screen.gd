@@ -5,7 +5,7 @@ extends Node
 const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
 ## 왼쪽 아군 목록에서 펼친 칸의 폭
-const ROSTER_WIDTH: float = 320.0
+const ROSTER_WIDTH: float = 306.0
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
