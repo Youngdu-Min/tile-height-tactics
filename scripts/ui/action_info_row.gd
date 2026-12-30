@@ -8,7 +8,7 @@ func setup(action_id: StringName) -> void:
 	%Diagram.setup(action_id, texts)
 	var title: String = _title(action_id)
 	if Balance.CARD_COST.has(action_id):
-		title += "  [img=11x14]res://assets/icons/crystal_full.svg[/img] [color=#6fc0ff]%d[/color]" % Balance.CARD_COST[action_id]
+		title += "  [img=14x14]res://assets/icons/crystal_full.svg[/img] [color=#6fc0ff]%d[/color]" % Balance.CARD_COST[action_id]
 	_show_text(title, texts)
 
 
@@ -22,16 +22,6 @@ func setup_locked(action_id: StringName) -> void:
 func setup_enemy(type: StringName) -> void:
 	%Diagram.setup_enemy(type)
 	_show_text("[b][color=#ffffff]%s[/color][/b]" % BattleUnit.NAMES[type], HelpCatalog.section("enemies")[type])
-
-
-## 싸우고 있는 적 하나
-func setup_unit(enemy: BattleUnit) -> void:
-	%Diagram.setup_enemy(enemy.type)
-	var texts: Dictionary = HelpCatalog.section("enemies")[enemy.type]
-	_show_text("[b][color=#ffffff]%s[/color][/b]" % enemy.display_name, {
-		what = "HP %d/%d · 이동 %d" % [enemy.hp, enemy.max_hp, Balance.ENEMY_MOVE[enemy.type]],
-		note = "%s\n%s" % [texts.note, texts.rule],
-	})
 
 
 func _title(action_id: StringName) -> String:

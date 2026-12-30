@@ -32,7 +32,7 @@ func show_kind(is_water: bool) -> void:
 func _draw() -> void:
 	var base: Vector2 = Vector2(size.x / 2.0, size.y - HALF.y - 1.0)
 	var top: Vector2 = base + Vector2.UP * LEVEL * (m_height + 1)
-	_draw_block(base, top, RuleDiagram.STONE)
+	Glyphs.block(self, base, top, HALF, RuleDiagram.STONE)
 	for level: int in range(1, m_height + 1):
 		var line: Vector2 = base + Vector2.UP * LEVEL * level
 		draw_polyline([line - Vector2(HALF.x, 0.0), line + Vector2(0.0, HALF.y), line + Vector2(HALF.x, 0.0)], Color(0.0, 0.0, 0.0, 0.4), 1.0, true)
@@ -41,7 +41,7 @@ func _draw() -> void:
 		Glyphs.crack(self, Rect2(Vector2.ZERO, Vector2.ZERO).grow(HALF.x * 0.8), m_crack)
 		draw_set_transform(Vector2.ZERO)
 	if m_water > 0:
-		_draw_block(top, base + Vector2.UP * LEVEL * (m_water + 1), Color(BoardView.WET, 0.6))
+		Glyphs.block(self, top, base + Vector2.UP * LEVEL * (m_water + 1), HALF, Color(BoardView.WET, 0.6))
 	if m_has_number:
 		_draw_number((base + top) / 2.0)
 
@@ -53,11 +53,3 @@ func _draw_number(center: Vector2) -> void:
 	var origin: Vector2 = center + Vector2(-width / 2.0, (font.get_ascent(NUMBER_SIZE) - font.get_descent(NUMBER_SIZE)) / 2.0)
 	draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_SIZE, 8, Color(0.05, 0.05, 0.07))
 	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_SIZE, Color.WHITE)
-
-
-func _draw_block(bottom: Vector2, top: Vector2, color: Color) -> void:
-	var left: Vector2 = Vector2(-HALF.x, 0.0)
-	var front: Vector2 = Vector2(0.0, HALF.y)
-	draw_colored_polygon([top + left, top + front, bottom + front, bottom + left], color.darkened(0.45))
-	draw_colored_polygon([top + front, top - left, bottom - left, bottom + front], color.darkened(0.3))
-	draw_colored_polygon([top + left, top - front, top - left, top + front], color)

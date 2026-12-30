@@ -17,6 +17,7 @@ func _init() -> void:
 	var mismatches: int = 0
 	# 기록은 웹판 배치로 만들었으므로 지금 게임의 stages.json 대신 그때 배치로 재생한다.
 	StageCatalog.s_stages.assign(JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH)))
+	Deck.is_reshuffling = true  # 덱을 다시 채울 때 섞는 것도 웹판 규칙이다.
 	var battles: int = 0
 	var action: String = ""
 	for line: String in FileAccess.get_file_as_string(TRACE_PATH).split("\n", false):

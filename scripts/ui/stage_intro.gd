@@ -1,6 +1,6 @@
 class_name StageIntro
 extends ColorRect
-## 스테이지 시작 카드: 승리 조건, 도전 과제, 새로 열린 행동
+## 스테이지 시작 카드: 목표, 도전 과제, 새로 열린 행동
 
 signal started
 signal stage_list_requested

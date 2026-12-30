@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp2vpf2trfj5w"
-path="res://.godot/imported/ui_end.svg-606b808d4f589fd2e64d0b09c09fb5ab.ctex"
+uid="uid://ocuit664iirk"
+path="res://.godot/imported/crystal_energy.svg-0b2a11785d432d8872c7cdd3aa8cea79.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/ui_end.svg"
-dest_files=["res://.godot/imported/ui_end.svg-606b808d4f589fd2e64d0b09c09fb5ab.ctex"]
+source_file="res://assets/icons/crystal_energy.svg"
+dest_files=["res://.godot/imported/crystal_energy.svg-0b2a11785d432d8872c7cdd3aa8cea79.ctex"]
 
 [params]
 
@@ -41,6 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=3.0
+svg/scale=6.0
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false

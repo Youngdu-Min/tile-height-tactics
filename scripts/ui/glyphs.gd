@@ -23,6 +23,20 @@ static func shape(canvas: CanvasItem, kind: StringName, center: Vector2, radius:
 			canvas.draw_colored_polygon([center + Vector2(0.0, -radius * 1.25), center + Vector2(radius, 0.0), center + Vector2(0.0, radius * 1.25), center + Vector2(-radius, 0.0)], color)
 
 
+## 비스듬히 본 칸의 윗면. half 는 마름모의 반너비와 반높이
+static func diamond(center: Vector2, half: Vector2) -> PackedVector2Array:
+	return [center - Vector2(half.x, 0.0), center - Vector2(0.0, half.y), center + Vector2(half.x, 0.0), center + Vector2(0.0, half.y)]
+
+
+## 비스듬히 본 블록: 앞의 두 면과 윗면
+static func block(canvas: CanvasItem, bottom: Vector2, top: Vector2, half: Vector2, color: Color) -> void:
+	var left: Vector2 = Vector2(-half.x, 0.0)
+	var front: Vector2 = Vector2(0.0, half.y)
+	canvas.draw_colored_polygon([top + left, top + front, bottom + front, bottom + left], color.darkened(0.45))
+	canvas.draw_colored_polygon([top + front, top - left, bottom - left, bottom + front], color.darkened(0.3))
+	canvas.draw_colored_polygon(diamond(top, half), color)
+
+
 ## 진영 색 원 위에 종류 도형
 static func token(canvas: CanvasItem, type: StringName, center: Vector2, radius: float) -> void:
 	var color: Color = UnitView.PLAYER_COLOR if BattleUnit.PLAYER_TYPES.has(type) else UnitView.ENEMY_COLOR

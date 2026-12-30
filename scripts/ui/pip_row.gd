@@ -1,6 +1,6 @@
 class_name PipRow
 extends Control
-## 숫자 대신 칸 수로 세는 표시 (남은 턴, 유닛 수, 수위)
+## 숫자 대신 칸 수로 세는 표시 (체력, 수위)
 
 @export var pip_size: Vector2 = Vector2(7, 14)
 @export var color: Color = Color("ffd54a")

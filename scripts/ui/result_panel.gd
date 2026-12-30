@@ -16,7 +16,7 @@ func _ready() -> void:
 func open(battle: Battle) -> void:
 	var state: BattleState = battle.state
 	var metrics: Dictionary = battle.metrics()
-	var passed: int = BattleReport.passed_goals(metrics)
+	var passed: int = BattleReport.challenge_results(metrics).count(true)
 	%Title.text = "%s · %s" % ["승리" if state.is_won else "패배", state.over_reason]
 	var lines: Array[String] = BattleReport.metric_lines(metrics)
 	lines.append("[b]도전 과제 %d/3[/b]" % passed)

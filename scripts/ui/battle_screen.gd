@@ -2,8 +2,10 @@ class_name BattleScreen
 extends Node
 ## 게임 전체의 흐름: 스테이지 진입, 선택과 입력, 행동 실행, 화면 갱신.
 
-const TOP_MARGIN: float = 48.0
+const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
+## 왼쪽 아군 목록에서 펼친 칸의 폭
+const ROSTER_WIDTH: float = 250.0
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
@@ -15,17 +17,19 @@ var m_debug_change: int = 0
 
 @onready var m_board: BoardView = $Board
 @onready var m_overlay: BoardOverlay = %Overlay
-@onready var m_top_bar: TopBar = %TopBar
 @onready var m_action_bar: ActionBar = %ActionBar
 @onready var m_side_panel: SidePanel = %SidePanel
 @onready var m_roster: UnitRoster = %Roster
 @onready var m_aims: AimsPanel = %AimsPanel
+@onready var m_turn_panel: TurnPanel = %TurnPanel
 @onready var m_enemy_card: EnemyCard = %EnemyCard
 @onready var m_tile_info: TileInfo = %TileInfo
 @onready var m_result: ResultPanel = %ResultPanel
 @onready var m_intro: StageIntro = %StageIntro
 @onready var m_stage_select: StageSelect = %StageSelect
 @onready var m_help: HelpDialog = %HelpDialog
+@onready var m_menu: BattleMenu = %BattleMenu
+@onready var m_deck_dialog: DeckDialog = %DeckDialog
 
 
 func _ready() -> void:
@@ -34,23 +38,26 @@ func _ready() -> void:
 	m_overlay.cell_clicked.connect(_on_cell_clicked)
 	m_overlay.cancelled.connect(_cancel)
 	m_board.playback_finished.connect(_refresh)
-	m_top_bar.rotate_requested.connect(m_board.rig.rotate_view)
-	m_top_bar.numbers_toggled.connect(_toggle_numbers)
-	m_top_bar.flat_toggled.connect(_toggle_flat)
-	m_top_bar.stage_list_requested.connect(_open_stage_select)
-	m_top_bar.retry_requested.connect(_retry)
+	m_menu.numbers_toggled.connect(_toggle_numbers)
+	m_menu.flat_toggled.connect(_toggle_flat)
+	m_menu.animation_toggled.connect(_toggle_animation)
+	m_menu.panel_toggled.connect(_toggle_panel)
+	m_menu.stage_list_requested.connect(_open_stage_select)
+	m_menu.retry_requested.connect(_retry)
 	m_roster.unit_chosen.connect(_on_roster_chosen)
-	m_action_bar.action_chosen.connect(_on_action_chosen)
-	m_action_bar.action_hovered.connect(_on_action_hovered)
+	m_roster.action_chosen.connect(_on_action_chosen)
+	m_roster.action_hovered.connect(_on_action_hovered)
 	m_action_bar.hand.card_grabbed.connect(_on_card_grabbed)
 	m_action_bar.hand.card_hovered.connect(_on_action_hovered)
 	m_action_bar.hand.card_dragged.connect(m_overlay.point_at)
 	m_action_bar.hand.card_dropped.connect(_on_card_dropped)
 	m_action_bar.hand.cancelled.connect(_cancel)
-	m_action_bar.animation_toggled.connect(_toggle_animation)
-	m_action_bar.help_requested.connect(_open_help)
+	m_action_bar.deck_requested.connect(_open_deck)
+	m_action_bar.discard_requested.connect(_open_discards)
 	m_action_bar.turn_ended.connect(_end_turn)
-	m_action_bar.panel_toggled.connect(_toggle_panel)
+	m_turn_panel.rotate_requested.connect(m_board.rig.rotate_view)
+	m_turn_panel.help_requested.connect(_open_help)
+	m_turn_panel.menu_requested.connect(_open_menu)
 	m_side_panel.intents_toggled.connect(_toggle_intents)
 	m_side_panel.debug_height_changed.connect(_set_debug_change)
 	m_result.next_requested.connect(func() -> void: _start_stage(m_battle.stage_index + 1))
@@ -76,6 +83,12 @@ func _input(event: InputEvent) -> void:
 			m_help.hide()
 			get_viewport().set_input_as_handled()
 		return
+	for dialog: Control in [m_deck_dialog, m_menu]:
+		if dialog.visible:
+			if key.physical_keycode == KEY_ESCAPE:
+				dialog.hide()
+				get_viewport().set_input_as_handled()
+			return
 	if m_intro.visible or m_stage_select.visible:
 		return
 	# 한글 입력 상태에서도 듣도록 자판의 위치로 읽는다.
@@ -102,7 +115,10 @@ func _input(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			_end_turn()
 		KEY_ESCAPE:
-			_cancel()
+			if _has_selection():
+				_cancel()
+			else:
+				_open_menu()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -119,6 +135,7 @@ func _start_stage(index: int) -> void:
 	m_roster.load_units(m_battle.state)
 	m_stage_select.hide()
 	m_result.hide()
+	m_menu.hide()
 	_refresh()
 	m_intro.open(m_battle.stage)
 
@@ -129,6 +146,7 @@ func _retry() -> void:
 
 func _open_stage_select() -> void:
 	m_intro.hide()
+	m_menu.hide()
 	m_stage_select.open(m_unlocked_count)
 
 
@@ -141,6 +159,21 @@ func _open_help() -> void:
 	m_help.open(m_battle.stage)
 
 
+func _open_menu() -> void:
+	if not m_board.timeline and not m_result.visible:
+		m_menu.open(m_battle.stage.name)
+
+
+func _open_deck() -> void:
+	if not m_board.timeline:
+		m_deck_dialog.open(m_battle.state.deck)
+
+
+func _open_discards() -> void:
+	if not m_board.timeline:
+		m_deck_dialog.open_discards(m_battle.state.deck)
+
+
 # ---- 화면 갱신
 
 func _refresh() -> void:
@@ -149,13 +182,12 @@ func _refresh() -> void:
 	var state: BattleState = m_battle.state
 	if m_selection.enemy_id >= 0 and state.units[m_selection.enemy_id].is_dead:
 		m_selection.enemy_id = -1
-	m_roster.update_state(state, m_selection.unit_id)
+	m_roster.update_state(state, m_selection)
 	m_aims.update_state(m_battle)
+	m_turn_panel.update_state(state)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
-	m_top_bar.update_state(state, m_battle.stage.name)
-	m_top_bar.update_view(m_board.rig.is_flat, m_board.is_showing_numbers)
 	m_action_bar.update_state(state, m_selection)
-	m_action_bar.update_view(m_is_animated, m_side_panel.visible)
+	_update_view_buttons()
 	m_side_panel.update_state(m_battle, m_selection.unit_id, m_is_showing_intents, m_debug_change)
 	_refresh_board()
 	if state.is_over() and not m_result.visible:
@@ -176,6 +208,7 @@ func _refresh_board() -> void:
 ## 규칙은 이미 실행됐다. before 는 실행 직전의 복제본이다.
 func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
 	if m_is_animated and not m_battle.state.events.is_empty():
+		m_roster.update_weapons(m_battle.state, m_selection)
 		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
 			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
@@ -356,6 +389,10 @@ func _default_mode() -> StringName:
 	return WeaponRules.OF[unit.type][0] if WeaponRules.can_use(m_battle.state, unit) else &""
 
 
+func _has_selection() -> bool:
+	return m_selection.mode != _default_mode() or m_selection.unit_id >= 0 or m_selection.enemy_id >= 0
+
+
 ## 잡은 무기·카드를 내려놓는다. 내려놓을 게 없으면 선택을 푼다.
 func _cancel() -> void:
 	if m_selection.mode == _default_mode():
@@ -378,15 +415,21 @@ func _edit_height(cell: Vector2i) -> void:
 
 # ---- 보기 설정
 
+func _update_view_buttons() -> void:
+	m_menu.update_view(m_board.rig.is_flat, m_board.is_showing_numbers, m_is_animated, m_side_panel.visible)
+	m_turn_panel.update_view(m_board.rig.is_flat)
+	m_action_bar.hand.is_animated = m_is_animated
+
+
 func _toggle_numbers() -> void:
 	if not m_board.rig.is_flat:
 		m_board.is_showing_numbers = not m_board.is_showing_numbers
-	m_top_bar.update_view(m_board.rig.is_flat, m_board.is_showing_numbers)
+	_update_view_buttons()
 
 
 func _toggle_flat() -> void:
 	m_board.rig.set_flat(not m_board.rig.is_flat)
-	m_top_bar.update_view(m_board.rig.is_flat, m_board.is_showing_numbers)
+	_update_view_buttons()
 	_refresh_board()
 
 
@@ -405,7 +448,8 @@ func _toggle_intents() -> void:
 
 func _toggle_panel() -> void:
 	m_side_panel.visible = not m_side_panel.visible
-	m_board.rig.margin_right = m_side_panel.size.x if m_side_panel.visible else 0.0
+	# 보드를 왼쪽으로 밀 때 아군 목록 밑으로는 들어가지 않게 한다.
+	m_board.rig.margin_right = m_side_panel.size.x - ROSTER_WIDTH if m_side_panel.visible else 0.0
 	m_board.rig.fit()
 	_refresh()
 

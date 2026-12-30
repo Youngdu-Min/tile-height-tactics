@@ -20,15 +20,12 @@ func _draw() -> void:
 		"hp":
 			for index: int in 4:
 				draw_rect(Rect2(center + Vector2(index * 9.0 - 17.5, -5.0), Vector2(8.0, 10.0)), UnitView.ENEMY_COLOR if index < 2 else BoardOverlay.LOSS)
-		"pips":
-			draw_circle(center - Vector2(5.0, 0.0), 3.5, BoardOverlay.LOSS, true, -1.0, true)
-			draw_circle(center + Vector2(5.0, 0.0), 3.5, BoardOverlay.LOSS, true, -1.0, true)
 		"stun":
 			Glyphs.dashed_ring(self, center, 9.0, 3.0, BoardView.STUN)
 		"bind":
 			Glyphs.bind(self, center, 11.0)
 		"danger":
-			_draw_tile(BoardView.RED, 0.3)
+			_draw_tile(BoardView.RED, 0.5)
 			draw_rect(_tile(), BoardView.RED, false, 2.5)
 		"blocked":
 			_draw_tile(BoardView.PINK, 0.15)
@@ -39,7 +36,10 @@ func _draw() -> void:
 			_draw_tile(BoardView.RED, 0.3)
 			Glyphs.arrow(self, center - Vector2(8.0, 0.0), center + Vector2(9.0, 0.0), 3.0, BoardView.RED)
 		"move":
-			_draw_tile(BoardView.GREEN, 0.5)
+			_draw_tile(UnitView.PLAYER_COLOR, 0.45)
+		"enemy_move":
+			_draw_tile(UnitView.ENEMY_COLOR, 0.2)
+			draw_rect(_tile(), Color(UnitView.ENEMY_COLOR, 0.7), false, 1.5)
 		"target":
 			_draw_tile(BoardView.ORANGE, 0.55)
 		"effect":

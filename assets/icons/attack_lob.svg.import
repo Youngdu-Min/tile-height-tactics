@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c840xc7i4pfs2"
-path="res://.godot/imported/crystal_empty.svg-b40f6305e241588281457f36a08de70c.ctex"
+uid="uid://cdfmupk2b6soi"
+path="res://.godot/imported/attack_lob.svg-c16780325bc54d799386e266ff223957.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/crystal_empty.svg"
-dest_files=["res://.godot/imported/crystal_empty.svg-b40f6305e241588281457f36a08de70c.ctex"]
+source_file="res://assets/icons/attack_lob.svg"
+dest_files=["res://.godot/imported/attack_lob.svg-c16780325bc54d799386e266ff223957.ctex"]
 
 [params]
 

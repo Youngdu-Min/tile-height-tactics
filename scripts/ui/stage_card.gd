@@ -1,6 +1,6 @@
 class_name StageCard
 extends PanelContainer
-## 스테이지 하나: 규모, 쓸 수 있는 행동(노랑 = 새로 열림), 승리 조건
+## 스테이지 하나: 규모, 쓸 수 있는 행동(노랑 = 새로 열림), 목표
 
 signal chosen
 

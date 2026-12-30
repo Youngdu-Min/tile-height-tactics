@@ -56,7 +56,7 @@ func set_zoom(zoom: float) -> void:
 	m_zoom = zoom
 	size = SIZE * zoom
 	pivot_offset = Vector2(size.x / 2.0, size.y)
-	_place(%Cost, Rect2(-7.0, -8.0, 26.0, 31.0))
+	_place(%Cost, Rect2(-9.0, -8.0, 30.0, 30.0))
 	_place(%Icon, Rect2(22.0, 6.0, 17.0, 17.0))
 	_place(%Title, Rect2(43.0, 4.0, 94.0, 21.0))
 	_place(%Diagram, Rect2(8.0, 28.0, 124.0, 78.0))

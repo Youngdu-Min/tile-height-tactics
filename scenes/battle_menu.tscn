@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_menu.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_retry.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_list.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_num.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_flat.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_anim_on.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui_panel.svg" id="7"]
+
+[node name="BattleMenu" type="ColorRect"]
+color = Color(0, 0, 0, 0.6)
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+custom_minimum_size = Vector2(280, 0)
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Box"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Box/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "계속하기 (Esc)"
+theme_type_variation = &"PrimaryButton"
+
+[node name="Retry" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "재시작"
+icon = ExtResource("2")
+theme_override_constants/icon_max_width = 20
+
+[node name="StageList" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "스테이지 선택"
+icon = ExtResource("3")
+theme_override_constants/icon_max_width = 20
+
+[node name="Separator" type="HSeparator" parent="Box/Column"]
+
+[node name="Numbers" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "높이 숫자 (Tab)"
+icon = ExtResource("4")
+theme_override_constants/icon_max_width = 20
+toggle_mode = true
+
+[node name="Flat" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "납작 뷰 (Space)"
+icon = ExtResource("5")
+theme_override_constants/icon_max_width = 20
+toggle_mode = true
+
+[node name="Animation" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "연출 (A)"
+icon = ExtResource("6")
+theme_override_constants/icon_max_width = 20
+toggle_mode = true
+
+[node name="Panel" type="Button" parent="Box/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+focus_mode = 0
+text = "보조 패널 (P)"
+icon = ExtResource("7")
+theme_override_constants/icon_max_width = 20
+toggle_mode = true

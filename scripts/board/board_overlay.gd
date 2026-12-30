@@ -47,9 +47,29 @@ func _draw() -> void:
 		_draw_bolt()
 	elif board.marks:
 		_draw_marks(board.marks)
+	for unit: BattleUnit in _units_in_draw_order():
+		_draw_unit(unit)
+
+
+## 겹치면 뒤에 그린 것이 위에 보인다: 나머지 → 피해 볼 유닛 → 고른 유닛 → 마우스를 올린 유닛
+func _units_in_draw_order() -> Array[BattleUnit]:
+	var layers: Array[Array] = [[], [], [], []]
 	for unit: BattleUnit in board.state.units:
-		if not unit.is_dead:
-			_draw_unit(unit)
+		if unit.is_dead:
+			continue
+		var layer: int = 0
+		if not board.timeline and board.marks:
+			if unit.cell == m_hover:
+				layer = 3
+			elif unit.id == board.marks.selected_id:
+				layer = 2
+			elif board.marks.hp_loss_of(unit) > 0:
+				layer = 1
+		layers[layer].append(unit)
+	var units: Array[BattleUnit] = []
+	for layer_units: Array in layers:
+		units.append_array(layer_units)
+	return units
 
 
 ## 다른 UI가 마우스를 잡고 있는 동안(카드 끌기) 가리키는 칸을 알려 준다.
@@ -128,16 +148,12 @@ func _draw_unit(unit: BattleUnit) -> void:
 	var is_flat: bool = board.rig.is_flat
 	var color: Color = UnitView.PLAYER_COLOR if unit.is_player else UnitView.ENEMY_COLOR
 	var anchor: Vector2 = board.to_screen(board.unit_position(unit.id) + Vector3.UP * (0.0 if is_flat else 1.08))
-	var cell_width: float = 7.0 if unit.max_hp > 5 else 11.0
+	var cell_width: float = 11.0 if is_flat and not unit.is_player else 7.0
 	var width: float = unit.max_hp * (cell_width + 1.0) - 1.0
-	var origin: Vector2 = anchor + Vector2(-width / 2.0 + (3.0 if unit.is_player else 6.0), -11.0)
+	var origin: Vector2 = anchor + Vector2(-width / 2.0, 19.0 if is_flat else -11.0)
 	if is_flat:
-		origin = anchor + Vector2(-width / 2.0, 19.0)
 		_draw_token(unit, anchor, color)
-		draw_rect(Rect2(origin, Vector2(width, 9.0)).grow(2.0), BACKING)
-	else:
-		draw_rect(Rect2(origin + Vector2(-17.0, -3.0), Vector2(width + (27.0 if unit.is_player else 20.0), 15.0)), BACKING)
-		Glyphs.shape(self, Glyphs.SHAPES[unit.type], origin + Vector2(-8.5, 4.5), 5.0, color)
+	draw_rect(Rect2(origin, Vector2(width, 9.0)).grow(2.0), BACKING)
 	var loss: int = 0 if board.timeline else board.marks.hp_loss_of(unit)
 	for index: int in unit.max_hp:
 		var tint: Color = Color(1.0, 1.0, 1.0, 0.13)
@@ -148,10 +164,6 @@ func _draw_unit(unit: BattleUnit) -> void:
 	if board.state.is_bound(unit) or will_be_bound:
 		var badge: Vector2 = anchor + Vector2(20.0, -20.0) if is_flat else origin + Vector2(width / 2.0, -16.0)
 		Glyphs.bind(self, badge, 11.0, 1.0 if board.state.is_bound(unit) else 0.3 + 0.7 * m_blink)
-	if unit.is_player:
-		var pips: Vector2 = anchor + Vector2(25.0, -14.0) if is_flat else origin + Vector2(width + 4.5, 1.8)
-		_draw_pip(pips, not (unit.has_moved or unit.has_acted))
-		_draw_pip(pips + Vector2(0.0, 5.6), not unit.has_acted)
 
 
 ## 납작 뷰의 유닛: 진영 색 원 위에 종류 도형
@@ -164,10 +176,6 @@ func _draw_token(unit: BattleUnit, center: Vector2, color: Color) -> void:
 		draw_circle(center, 22.0, BoardView.STUN, false, 3.0, true)
 	if board.state.is_bound(unit):
 		draw_circle(center, 26.0, BoardView.BIND, false, 3.0, true)
-
-
-func _draw_pip(center: Vector2, is_on: bool) -> void:
-	draw_circle(center, 2.3, LOSS if is_on else Color(0.27, 0.27, 0.3), true, -1.0, true)
 
 
 func _screen(cell: Vector2i) -> Vector2:

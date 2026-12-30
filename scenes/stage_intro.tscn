@@ -37,7 +37,7 @@ theme_type_variation = &"Card"
 
 [node name="Title" type="Label" parent="Box/Column/Aims/Win/Column"]
 theme_type_variation = &"SubHeading"
-text = "승리 조건"
+text = "목표"
 
 [node name="WinCondition" type="Label" parent="Box/Column/Aims/Win/Column"]
 unique_name_in_owner = true

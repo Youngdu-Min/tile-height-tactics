@@ -18,7 +18,6 @@ const TILE_MATERIAL: ShaderMaterial = preload("res://assets/materials/tile.tres"
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/tile_see_through.gdshader")
 const PALETTE_MIX: float = 0.4
 
-const GREEN: Color = Color("3cdc64")
 const YELLOW: Color = Color("ffe632")
 const ORANGE: Color = Color("ff8c00")
 const RED: Color = Color("f01818")
@@ -344,17 +343,28 @@ func _paint_cracks() -> void:
 
 
 func _paint_choices() -> void:
-	_paint_area(marks.move_cells, GREEN, 0.2)
+	_paint_moves()
 	_paint_area(marks.target_cells, ORANGE, 0.38, 0.1)
 	if not marks.walk.is_empty():
 		var goal: Vector2i = marks.walk[-1]
-		m_painter.fill(goal, _top(goal), Color(0.35, 0.92, 0.57, 0.4), 0.22)
-		m_painter.border(goal, _top(goal), [], 0.06, Color("8cffb8"))
+		m_painter.fill(goal, _top(goal), Color(UnitView.PLAYER_COLOR, 0.5), 0.22)
+		m_painter.border(goal, _top(goal), [], 0.06, Color("a8d4ff"))
+
+
+## 적의 이동 범위는 같은 빨강인 공격 예고와 헷갈리지 않게 옅고 깜빡이지 않는다.
+func _paint_moves() -> void:
+	if marks.selected_id < 0 or state.units[marks.selected_id].is_player:
+		_paint_area(marks.move_cells, UnitView.PLAYER_COLOR, 0.25)
+		return
+	for cell: Vector2i in marks.move_cells:
+		m_painter.fill(cell, _top(cell), Color(UnitView.ENEMY_COLOR, 0.15))
+		m_painter.border(cell, _top(cell), marks.move_cells, 0.05, Color(UnitView.ENEMY_COLOR, 0.7))
+	_paint_hidden(marks.move_cells, UnitView.ENEMY_COLOR, 0.35)
 
 
 ## 이동 경로. 네 모서리 선이 계속 움직이므로 매 프레임 다시 그린다.
 func _paint_walk() -> void:
-	const LINE: Color = Color("eafff2")
+	const LINE: Color = Color("eaf4ff")
 	const SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
 	m_walk_painter.begin()
 	if not timeline and marks and marks.walk.size() > 1:
@@ -427,7 +437,7 @@ func _paint_threat(threat: ThreatMap) -> void:
 	for cell: Vector2i in threat.dangers:
 		(live if threat.dangers[cell].is_live else blocked).append(cell)
 	for cell: Vector2i in live:
-		m_painter.fill(cell, _top(cell), Color(RED, 0.18), 0.18)
+		m_painter.fill(cell, _top(cell), Color(RED, 0.4), 0.18)
 		m_painter.border(cell, _top(cell), live, 0.075, Color(RED, 0.55), 0.45)
 	for cell: Vector2i in blocked:
 		m_painter.fill(cell, _top(cell), Color(PINK, 0.14))
@@ -439,13 +449,13 @@ func _paint_threat(threat: ThreatMap) -> void:
 	_paint_hidden(blocked, PINK)
 
 
-func _paint_hidden(cells: Array[Vector2i], color: Color) -> void:
+func _paint_hidden(cells: Array[Vector2i], color: Color, strength: float = 1.0) -> void:
 	if not is_showing_hidden_marks:
 		return
 	for cell: Vector2i in cells:
 		if not _blockers_of(top_center(cell)).is_empty():
-			m_hidden_painter.fill(cell, _top(cell), Color(color, 0.6))
-			m_hidden_painter.border(cell, _top(cell), [], 0.06, Color(color, 0.9))
+			m_hidden_painter.fill(cell, _top(cell), Color(color, 0.6 * strength))
+			m_hidden_painter.border(cell, _top(cell), [], 0.06, Color(color, 0.9 * strength))
 
 
 ## 마우스를 올린 블록이 뒤의 유닛이나 표시된 칸을 가리면 그 블록만 반투명하게 바꾼다.

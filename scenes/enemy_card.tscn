@@ -1,32 +1,133 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/enemy_card.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/action_info_row.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/pip_row.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/action_diagram.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/height_arrow.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/move.svg" id="5"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.2, 0.23, 0.29, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.93, 1, 1)
+ambient_light_energy = 0.55
 
 [node name="EnemyCard" type="PanelContainer"]
-custom_minimum_size = Vector2(264, 0)
+custom_minimum_size = Vector2(296, 0)
+anchor_left = 1.0
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = -78.0
-offset_bottom = -78.0
+offset_left = -8.0
+offset_top = -318.0
+offset_right = -8.0
+offset_bottom = -318.0
+grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("1")
+
+[node name="Stage" type="SubViewport" parent="."]
+unique_name_in_owner = true
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(144, 144)
+
+[node name="Camera" type="Camera3D" parent="Stage"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.58, 0.78, 1.6)
+environment = SubResource("environment")
+fov = 24.0
+
+[node name="Light" type="DirectionalLight3D" parent="Stage"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
 
 [node name="Column" type="VBoxContainer" parent="."]
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Info" parent="Column" instance=ExtResource("2")]
-unique_name_in_owner = true
+[node name="Top" type="HBoxContainer" parent="Column"]
 mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="Status" type="RichTextLabel" parent="Column"]
+[node name="Portrait" type="TextureRect" parent="Column/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Info" type="VBoxContainer" parent="Column/Top"]
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Name" type="Label" parent="Column/Top/Info"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+
+[node name="Hp" type="Control" parent="Column/Top/Info"]
 unique_name_in_owner = true
 mouse_filter = 2
-bbcode_enabled = true
-fit_content = true
-scroll_active = false
-theme_override_constants/line_separation = 4
-theme_override_font_sizes/normal_font_size = 13
+script = ExtResource("2")
+pip_size = Vector2(12, 10)
+color = Color(1, 0.29, 0.24, 1)
+
+[node name="MoveRow" type="HBoxContainer" parent="Column/Top/Info"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Column/Top/Info/MoveRow"]
+custom_minimum_size = Vector2(20, 20)
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Move" type="Label" parent="Column/Top/Info/MoveRow"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+
+[node name="Attacks" type="HBoxContainer" parent="Column/Top"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Attack" type="HBoxContainer" parent="Column"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Diagram" type="Control" parent="Column/Attack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(244, 130)
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Heights" type="VBoxContainer" parent="Column/Attack"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Up" type="Control" parent="Column/Attack/Heights"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+script = ExtResource("4")
+angle = -45.0
+
+[node name="Level" type="Control" parent="Column/Attack/Heights"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+script = ExtResource("4")
+angle = 0.0
+
+[node name="Down" type="Control" parent="Column/Attack/Heights"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+script = ExtResource("4")
+angle = 45.0
+
+[node name="Status" type="Label" parent="Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 13

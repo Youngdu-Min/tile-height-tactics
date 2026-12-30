@@ -1,6 +1,6 @@
 class_name BattleReport
 extends RefCounted
-## 계측을 글로 바꾼다. 시작 창, 오른쪽 위 창, 결과 창, 보조 패널이 함께 쓴다.
+## 계측을 글로 바꾼다. 시작 창, 왼쪽 위 목표, 결과 창, 보조 패널이 함께 쓴다.
 
 const GOOD: String = "66ff66"
 const BAD: String = "ff7777"
@@ -30,21 +30,25 @@ static func metric_lines(metrics: Dictionary) -> Array[String]:
 	var terrain: float = _ratio(metrics.terrain_turns, metrics.turns)
 	var pace: float = _ratio(metrics.kills, metrics.turns)
 	var conditions: Array[String] = challenge_conditions()
+	var results: Array[bool] = challenge_results(metrics)
 	return [
-		_line(CHALLENGES[0], "%.0f%%" % (environment * 100.0), environment >= Balance.GOAL_ENVIRONMENT_KILLS,
+		_line(CHALLENGES[0], "%.0f%%" % (environment * 100.0), results[0],
 			conditions[0]),
-		_line(CHALLENGES[1], "%.0f%%" % (terrain * 100.0), terrain >= Balance.GOAL_TERRAIN_TURNS,
+		_line(CHALLENGES[1], "%.0f%%" % (terrain * 100.0), results[1],
 			conditions[1]),
-		_line(CHALLENGES[2], "%.2f" % pace, pace >= Balance.GOAL_KILLS_PER_TURN,
+		_line(CHALLENGES[2], "%.2f" % pace, results[2],
 			conditions[2]),
 		_line("최대 연쇄", str(metrics.longest_chain), metrics.longest_chain > 0, ""),
 	]
 
 
-static func passed_goals(metrics: Dictionary) -> int:
-	return int(_ratio(metrics.environment_kills, metrics.kills) >= Balance.GOAL_ENVIRONMENT_KILLS) \
-		+ int(_ratio(metrics.terrain_turns, metrics.turns) >= Balance.GOAL_TERRAIN_TURNS) \
-		+ int(_ratio(metrics.kills, metrics.turns) >= Balance.GOAL_KILLS_PER_TURN)
+## 도전 과제마다 기준을 만족했는지
+static func challenge_results(metrics: Dictionary) -> Array[bool]:
+	return [
+		_ratio(metrics.environment_kills, metrics.kills) >= Balance.GOAL_ENVIRONMENT_KILLS,
+		_ratio(metrics.terrain_turns, metrics.turns) >= Balance.GOAL_TERRAIN_TURNS,
+		_ratio(metrics.kills, metrics.turns) >= Balance.GOAL_KILLS_PER_TURN,
+	]
 
 
 ## 턴별 기록 표

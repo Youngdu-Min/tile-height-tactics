@@ -49,6 +49,7 @@ ambient_light_energy = 0.55
 
 [node name="RosterRow" type="Button"]
 custom_minimum_size = Vector2(152, 56)
+size_flags_horizontal = 0
 focus_mode = 0
 toggle_mode = true
 theme_override_styles/normal = SubResource("normal")
@@ -118,3 +119,9 @@ mouse_filter = 2
 script = ExtResource("2")
 pip_size = Vector2(7, 9)
 color = Color(0.286, 0.627, 1, 1)
+
+[node name="Weapons" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
