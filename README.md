@@ -2,7 +2,7 @@
 
 8×8 타일의 높이를 올리고 내려 적을 떨어뜨리는 턴제 전술 퍼즐입니다. 유닛의 무기와 카드로 지형을 바꾸고, 제한 턴 안에 적을 전멸시키면 승리합니다. 스테이지는 9개입니다.
 
-개발 중인 버전입니다. 아직 소리와 진행 저장이 없습니다.
+개발 중인 버전입니다. 효과음은 있지만 배경음악과 진행 저장은 아직 없습니다.
 
 ## 실행
 
@@ -43,6 +43,8 @@ godot --headless --path . -s res://tests/replay_web_trace.gd
 | 에셋 | 만든 곳 | 라이선스 |
 | --- | --- | --- |
 | 캐릭터와 무기 3D 모델 (`assets/models`) | KayKit Adventurers·Skeletons, Kay Lousberg (www.kaylousberg.com) | CC0 1.0 |
+| 효과음 (`assets/sounds`, 파일별 출처는 `CREDITS.txt`) | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx), [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx), rubberduck | CC0 1.0 |
+| 천둥 소리 (`assets/sounds/thunder_3113.ogg`) | [Thunder #2](https://bigsoundbank.com/thunder-2-s3113.html), Joseph SARDIN & Axeline T., BigSoundBank | CC0 1.0 |
 | 나눔고딕 | NHN Corporation | SIL OFL 1.1 |
 | 아이콘 (`assets/icons`) | AI로 생성 | AI 생성 이미지 |
 

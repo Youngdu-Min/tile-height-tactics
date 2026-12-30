@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/board/tile_painter.gd" id="3"]
 [ext_resource type="Shader" path="res://shaders/decal.gdshader" id="4"]
 [ext_resource type="Shader" path="res://shaders/walk_hidden.gdshader" id="5"]
+[ext_resource type="Script" path="res://scripts/audio/sound_player.gd" id="6"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -72,6 +73,9 @@ directional_shadow_max_distance = 60.0
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
+
+[node name="Sounds" type="AudioStreamPlayer" parent="."]
+script = ExtResource("6")
 
 [node name="Grid" type="Node3D" parent="."]
 
