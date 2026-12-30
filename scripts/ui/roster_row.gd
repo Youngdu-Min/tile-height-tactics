@@ -1,6 +1,6 @@
 class_name RosterRow
 extends Button
-## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동, 체력, 무기. 고르면 통째로 커지며 무기 버튼이 나온다.
+## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동, 체력, 무기. 고르면 통째로 커지며 공격 아이콘이 무기 버튼이 된다.
 
 signal action_chosen(action_id: StringName)
 ## 무기 버튼. 빈 이름이면 아무 버튼에도 올라가 있지 않다.
@@ -11,6 +11,10 @@ const HEIGHT: float = 56.0
 const OPEN_HEIGHT: float = 80.0
 const WIDTH: float = 171.0
 const PADDING: float = 8.0
+const ICON_SIZE: float = 22.0
+const BUTTON_SIZE: float = 48.0
+const BUTTON_GAP: float = 6.0
+const BUTTON_STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 const OPEN_TIME: float = 0.18
 const USED: Color = Color(1.0, 1.0, 1.0, 0.2)
 const DONE: Color = Color(0.5, 0.5, 0.55)
@@ -20,11 +24,12 @@ var m_is_open: bool = false
 ## 펼친 정도(0~1)
 var m_openness: float = 0.0
 var m_tween: Tween
+## 이 칸의 무기 버튼만 쓰는 스타일. 키는 테마의 원본이다.
+var m_styles: Dictionary[StyleBoxFlat, StyleBoxFlat] = {}
 
 
 func setup(unit: BattleUnit) -> void:
 	%Name.text = unit.display_name
-	%Weapon.texture = Icons.TEXTURES[WeaponRules.OF[unit.type][0]]
 	%Stage.add_child(UnitView.create_portrait(unit.type))
 	%Portrait.texture = %Stage.get_texture()
 	for weapon: StringName in WeaponRules.OF[unit.type]:
@@ -38,7 +43,6 @@ func update_state(state: BattleState, unit: BattleUnit) -> void:
 	var can_attack: bool = WeaponRules.can_use(state, unit)
 	disabled = unit.is_dead
 	%Move.modulate = Color.WHITE if can_move else USED
-	%Weapon.modulate = Color.WHITE if can_attack else USED
 	%Hp.set_counts(0 if unit.is_dead else unit.hp, unit.max_hp)
 	%Portrait.modulate = DEAD if unit.is_dead else (Color.WHITE if can_move or can_attack else DONE)
 
@@ -53,24 +57,15 @@ func update_weapons(state: BattleState, unit: BattleUnit, selection: BoardMarks.
 		_animate(is_open)
 
 
-## 도는 중에 다시 바뀌면 지금 크기에서 이어 간다. 접힐 때 무기 버튼은 다 접힌 뒤에 아이콘으로 바뀐다.
+## 도는 중에 다시 바뀌면 지금 크기에서 이어 간다. 접힌 칸은 버튼이 클릭을 받지 않아 누르면 유닛이 골라진다.
 func _animate(is_open: bool) -> void:
 	m_is_open = is_open
 	if m_tween:
 		m_tween.kill()
-	if is_open:
-		_show_buttons(true)
 	for button: ActionButton in %Weapons.get_children():
 		button.mouse_filter = Control.MOUSE_FILTER_STOP if is_open else Control.MOUSE_FILTER_IGNORE
 	m_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	m_tween.tween_method(_resize, m_openness, 1.0 if is_open else 0.0, OPEN_TIME)
-	if not is_open:
-		m_tween.tween_callback(_show_buttons.bind(false))
-
-
-func _show_buttons(is_shown: bool) -> void:
-	%Weapons.visible = is_shown
-	%Weapon.visible = not is_shown
 
 
 ## 최소 크기가 바뀌면 목록(VBoxContainer)이 아래 칸들을 밀어 준다. scale 로 늘리면 흐려지므로 크기를 하나씩 바꾼다.
@@ -80,13 +75,36 @@ func _resize(openness: float) -> void:
 	%Portrait.custom_minimum_size = Vector2.ONE * (height - PADDING)
 	%Name.add_theme_font_size_override(&"font_size", roundi(lerpf(13.0, 16.0, openness)))
 	%Hp.resize_pips(Vector2(7.0, 9.0).lerp(Vector2(9.0, 12.0), openness))
-	custom_minimum_size = Vector2(lerpf(WIDTH, $Row.get_combined_minimum_size().x + PADDING, openness), height)
+	_resize_weapons(openness)
+	custom_minimum_size = Vector2(maxf(WIDTH, $Row.get_combined_minimum_size().x + PADDING), height)
+
+
+## 접힌 칸에서는 첫 버튼이 틀 없는 공격 아이콘이고, 나머지 버튼은 너비가 없다.
+func _resize_weapons(openness: float) -> void:
+	for source: StyleBoxFlat in m_styles:
+		var style: StyleBoxFlat = m_styles[source]
+		style.bg_color.a = source.bg_color.a * openness
+		style.border_color.a = source.border_color.a * openness
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			style.set_content_margin(side, source.get_content_margin(side) * openness)
+	%Weapons.add_theme_constant_override(&"separation", roundi(BUTTON_GAP * openness))
+	var button_size: float = lerpf(ICON_SIZE, BUTTON_SIZE, openness)
+	for button: ActionButton in %Weapons.get_children():
+		var is_first: bool = button.get_index() == 0
+		button.custom_minimum_size = Vector2(button_size if is_first else BUTTON_SIZE * openness, button_size)
+		button.modulate.a = 1.0 if is_first else openness
 
 
 func _add_weapon(action_id: StringName) -> void:
 	var button: ActionButton = BUTTON_SCENE.instantiate()
 	%Weapons.add_child(button)
 	button.setup(action_id, false, false)
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for style_name: StringName in BUTTON_STYLES:
+		var source: StyleBoxFlat = button.get_theme_stylebox(style_name) as StyleBoxFlat
+		if not m_styles.has(source):
+			m_styles[source] = source.duplicate()
+		button.add_theme_stylebox_override(style_name, m_styles[source])
 	button.pressed.connect(action_chosen.emit.bind(action_id))
 	button.mouse_entered.connect(func() -> void: action_hovered.emit(&"" if button.disabled else action_id))
 	button.mouse_exited.connect(action_hovered.emit.bind(&""))
