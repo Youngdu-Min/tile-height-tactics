@@ -1,5 +1,7 @@
 # 타일 높낮이 전술 게임
 
+**[▶ 브라우저에서 바로 플레이](https://youngdu-min.github.io/tile-height-tactics/web/)** (PC용, 처음 열 때 약 52MB를 받습니다)
+
 8×8 타일의 높이를 올리고 내려 적을 떨어뜨리는 턴제 전술 퍼즐입니다. 유닛의 무기와 카드로 지형을 바꾸고, 제한 턴 안에 적을 전멸시키면 승리합니다. 스테이지는 9개입니다.
 
 개발 중인 버전입니다. 효과음은 있지만 배경음악과 진행 저장은 아직 없습니다.
@@ -7,7 +9,7 @@
 ## 실행
 
 - **Windows(64비트):** [릴리즈 페이지](https://github.com/Youngdu-Min/tile-height-tactics/releases)에서 zip을 받아 압축을 풀고 `tile-height-tactics.exe`를 실행합니다. 서명하지 않은 파일이라 Windows SmartScreen 경고가 나올 수 있습니다.
-- **웹:** 저장소를 받아 이 폴더에서 `python -m http.server --directory web`을 실행하고 브라우저로 `http://localhost:8000`을 엽니다. PC 브라우저용이고, `index.html`을 바로 열면 실행되지 않습니다.
+- **웹:** [바로 플레이](https://youngdu-min.github.io/tile-height-tactics/web/). PC 브라우저용입니다. 직접 띄우려면 저장소를 받아 `python -m http.server --directory web`을 실행하고 `http://localhost:8000`을 엽니다.
 - **소스에서 실행:** Godot 4.8에서 `project.godot`을 열고 F5를 누릅니다.
 
 ## 조작
