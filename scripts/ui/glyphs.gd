@@ -29,11 +29,11 @@ static func diamond(center: Vector2, half: Vector2) -> PackedVector2Array:
 
 
 ## 비스듬히 본 블록: 앞의 두 면과 윗면
-static func block(canvas: CanvasItem, bottom: Vector2, top: Vector2, half: Vector2, color: Color) -> void:
+static func block(canvas: CanvasItem, bottom: Vector2, top: Vector2, half: Vector2, color: Color, side_color: Color) -> void:
 	var left: Vector2 = Vector2(-half.x, 0.0)
 	var front: Vector2 = Vector2(0.0, half.y)
-	canvas.draw_colored_polygon([top + left, top + front, bottom + front, bottom + left], color.darkened(0.45))
-	canvas.draw_colored_polygon([top + front, top - left, bottom - left, bottom + front], color.darkened(0.3))
+	canvas.draw_colored_polygon([top + left, top + front, bottom + front, bottom + left], side_color.darkened(0.45))
+	canvas.draw_colored_polygon([top + front, top - left, bottom - left, bottom + front], side_color.darkened(0.3))
 	canvas.draw_colored_polygon(diamond(top, half), color)
 
 

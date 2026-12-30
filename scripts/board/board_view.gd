@@ -11,12 +11,12 @@ const BASE_DEPTH: float = 0.45
 const UNIT_HEIGHT: float = 1.0
 const PROJECTILE_START: float = 0.35
 ## 웹용 렌더러는 햇빛과 주변광을 더 밝게 더한다. PC 화면과 땅 색이 같아지도록 잰 값이다.
-const WEB_AMBIENT: float = 0.32
-const WEB_SUN: float = 0.28
+const WEB_AMBIENT: float = 0.36
+const WEB_SUN: float = 0.3
 const RANGED_TYPES: Array[StringName] = [&"marksman", &"direct", &"arc"]
 const TILE_MATERIAL: ShaderMaterial = preload("res://assets/materials/tile.tres")
 const SEE_THROUGH_SHADER: Shader = preload("res://shaders/tile_see_through.gdshader")
-const PALETTE_MIX: float = 0.4
+const PALETTE_MIX: float = 0.9
 
 const YELLOW: Color = Color("ffe632")
 const ORANGE: Color = Color("ff8c00")
@@ -63,13 +63,8 @@ func _ready() -> void:
 		($Environment as WorldEnvironment).environment.ambient_light_energy = WEB_AMBIENT
 		($CameraRig/Sun as DirectionalLight3D).light_energy = WEB_SUN
 	m_grid.position = Vector3(-Balance.GRID_SIZE / 2.0, 0.0, -Balance.GRID_SIZE / 2.0)
-	var column: BoxMesh = BoxMesh.new()
-	var depth: float = Balance.MAX_HEIGHT * LEVEL_HEIGHT + BASE_DEPTH
-	column.size = Vector3(1.0, depth, 1.0)
-	# 윗면이 원점에 오도록 내린 메시를 모든 타일이 함께 쓴다.
-	var surface: SurfaceTool = SurfaceTool.new()
-	surface.append_from(column, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, -depth / 2.0, 0.0)))
-	var tile_mesh: ArrayMesh = surface.commit()
+	# 바닥 두께가 한 층이라 기둥은 최대 높이보다 한 층 더 길다. 모든 타일이 메시 하나를 함께 쓴다.
+	var tile_mesh: ArrayMesh = TileMesh.build(LEVEL_HEIGHT, Balance.MAX_HEIGHT + 1)
 	TILE_MATERIAL.set_shader_parameter(&"level_height", LEVEL_HEIGHT)
 	TILE_MATERIAL.set_shader_parameter(&"base_y", -BASE_DEPTH)
 	m_see_through_material = TILE_MATERIAL.duplicate()

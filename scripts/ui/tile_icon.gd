@@ -32,7 +32,7 @@ func show_kind(is_water: bool) -> void:
 func _draw() -> void:
 	var base: Vector2 = Vector2(size.x / 2.0, size.y - HALF.y - 1.0)
 	var top: Vector2 = base + Vector2.UP * LEVEL * (m_height + 1)
-	Glyphs.block(self, base, top, HALF, RuleDiagram.STONE)
+	Glyphs.block(self, base, top, HALF, RuleDiagram.GRASS, RuleDiagram.DIRT)
 	for level: int in range(1, m_height + 1):
 		var line: Vector2 = base + Vector2.UP * LEVEL * level
 		draw_polyline([line - Vector2(HALF.x, 0.0), line + Vector2(0.0, HALF.y), line + Vector2(HALF.x, 0.0)], Color(0.0, 0.0, 0.0, 0.4), 1.0, true)
@@ -41,7 +41,7 @@ func _draw() -> void:
 		Glyphs.crack(self, Rect2(Vector2.ZERO, Vector2.ZERO).grow(HALF.x * 0.8), m_crack)
 		draw_set_transform(Vector2.ZERO)
 	if m_water > 0:
-		Glyphs.block(self, top, base + Vector2.UP * LEVEL * (m_water + 1), HALF, Color(BoardView.WET, 0.6))
+		Glyphs.block(self, top, base + Vector2.UP * LEVEL * (m_water + 1), HALF, Color(BoardView.WET, 0.6), Color(BoardView.WET, 0.6))
 	if m_has_number:
 		_draw_number((base + top) / 2.0)
 

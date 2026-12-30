@@ -59,5 +59,5 @@ func _tile() -> Rect2:
 
 
 func _draw_tile(tint: Color, alpha: float) -> void:
-	draw_rect(_tile(), RuleDiagram.STONE)
+	draw_rect(_tile(), RuleDiagram.GRASS)
 	draw_rect(_tile(), Color(tint, alpha))

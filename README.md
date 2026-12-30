@@ -46,7 +46,7 @@ godot --headless --path . -s res://tests/replay_web_trace.gd
 
 | 에셋 | 만든 곳 | 라이선스 |
 | --- | --- | --- |
-| 캐릭터와 무기 3D 모델 (`assets/models`) | KayKit Adventurers·Skeletons, Kay Lousberg (www.kaylousberg.com) | CC0 1.0 |
+| 캐릭터, 무기, 타일 블록 3D 모델 (`assets/models`) | KayKit Adventurers·Skeletons·Block Bits, Kay Lousberg (www.kaylousberg.com) | CC0 1.0 |
 | 효과음 (`assets/sounds`, 파일별 출처는 `CREDITS.txt`) | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx), [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx), rubberduck | CC0 1.0 |
 | 천둥 소리 (`assets/sounds/thunder_3113.ogg`) | [Thunder #2](https://bigsoundbank.com/thunder-2-s3113.html), Joseph SARDIN & Axeline T., BigSoundBank | CC0 1.0 |
 | 나눔고딕 | NHN Corporation | SIL OFL 1.1 |

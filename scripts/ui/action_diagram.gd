@@ -169,7 +169,7 @@ func _draw_cell(cell: Vector2i, color: Color) -> void:
 	var top: Vector2 = _top(cell)
 	var half: Vector2 = Vector2(m_half, m_half * 0.5)
 	var levels: int = _height(cell) - m_floor + 1
-	Glyphs.block(self, top + Vector2(0.0, levels * LEVEL * m_half), top, half, color)
+	Glyphs.block(self, top + Vector2(0.0, levels * LEVEL * m_half), top, half, color, RuleDiagram.DIRT)
 	for level: int in range(1, levels):
 		var line: Vector2 = top + Vector2(0.0, level * LEVEL * m_half)
 		draw_polyline([line - Vector2(half.x, 0.0), line + Vector2(0.0, half.y), line + Vector2(half.x, 0.0)], EDGE, 1.0, true)

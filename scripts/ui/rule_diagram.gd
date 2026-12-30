@@ -5,7 +5,8 @@ extends Control
 const LEVEL: float = 13.0
 const FLOOR: float = 10.0
 const COLUMN: float = 40.0
-const STONE: Color = Color(0.69, 0.624, 0.478)
+const GRASS: Color = Color(0.41, 0.58, 0.33)
+const DIRT: Color = Color(0.72, 0.45, 0.34)
 const OK: Color = Color("66ff66")
 
 var m_heights: Array
@@ -22,8 +23,8 @@ func setup(rule: Dictionary) -> void:
 func _draw() -> void:
 	for column: int in m_heights.size():
 		var top: float = _top(column)
-		draw_rect(Rect2(_left() + column * COLUMN, top, COLUMN, size.y - top), STONE.darkened(0.35))
-		draw_rect(Rect2(_left() + column * COLUMN, top, COLUMN, 4.0), STONE.lightened(0.15))
+		draw_rect(Rect2(_left() + column * COLUMN, top, COLUMN, size.y - top), DIRT.darkened(0.35))
+		draw_rect(Rect2(_left() + column * COLUMN, top, COLUMN, 4.0), GRASS.lightened(0.15))
 		for level: int in int(m_heights[column]):
 			var line: float = size.y - FLOOR - level * LEVEL
 			draw_line(Vector2(_left() + column * COLUMN, line), Vector2(_left() + (column + 1) * COLUMN, line), Color(0.0, 0.0, 0.0, 0.35), 1.0)
