@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://shaders/decal.gdshader" id="4"]
 [ext_resource type="Shader" path="res://shaders/walk_hidden.gdshader" id="5"]
 [ext_resource type="Script" path="res://scripts/audio/sound_player.gd" id="6"]
+[ext_resource type="Shader" path="res://shaders/mark_hidden.gdshader" id="7"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -29,6 +30,12 @@ next_pass = SubResource("walk_hidden")
 shader = ExtResource("4")
 
 [sub_resource type="ArrayMesh" id="walk_mesh"]
+
+[sub_resource type="ShaderMaterial" id="mark_hidden"]
+render_priority = 1
+shader = ExtResource("7")
+
+[sub_resource type="ArrayMesh" id="hidden_mesh"]
 
 [sub_resource type="StandardMaterial3D" id="water"]
 render_priority = 1
@@ -91,6 +98,12 @@ script = ExtResource("6")
 material_override = SubResource("decal")
 cast_shadow = 0
 mesh = SubResource("painter_mesh")
+script = ExtResource("3")
+
+[node name="HiddenPainter" type="MeshInstance3D" parent="Grid"]
+material_override = SubResource("mark_hidden")
+cast_shadow = 0
+mesh = SubResource("hidden_mesh")
 script = ExtResource("3")
 
 [node name="WalkPainter" type="MeshInstance3D" parent="Grid"]

@@ -15,6 +15,8 @@ const WEB_AMBIENT: float = 0.32
 const WEB_SUN: float = 0.28
 const RANGED_TYPES: Array[StringName] = [&"marksman", &"direct", &"arc"]
 const TILE_MATERIAL: ShaderMaterial = preload("res://assets/materials/tile.tres")
+const SEE_THROUGH_SHADER: Shader = preload("res://shaders/tile_see_through.gdshader")
+const PALETTE_MIX: float = 0.4
 
 const GREEN: Color = Color("3cdc64")
 const YELLOW: Color = Color("ffe632")
@@ -24,6 +26,11 @@ const PINK: Color = Color("ff9999")
 const WET: Color = Color("328cff")
 const STUN: Color = Color("ffd54a")
 const BIND: Color = Color("5fe0c0")
+
+## 높은 칸에 가려진 공격 예고와 범위를 빗금으로 비춘다.
+@export var is_showing_hidden_marks: bool = true
+## 유닛이나 표시된 칸을 가리는 블록은 마우스를 올리면 반투명해진다.
+@export var is_seeing_through: bool = true
 
 ## 지금 화면에 보이는 상태. 재생 중에는 과정 상태다.
 var state: BattleState
@@ -35,6 +42,10 @@ var m_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var m_numbers: Dictionary[Vector2i, Label3D] = {}
 var m_units: Dictionary[int, UnitView] = {}
 var m_ghosts: Array[UnitView] = []
+var m_see_through_material: ShaderMaterial
+var m_see_through_cell: Vector2i = BoardMarks.NO_CELL
+## 마지막으로 표시를 그렸을 때 카메라가 있던 방향
+var m_painted_view: Vector3
 
 @onready var rig: CameraRig = $CameraRig
 @onready var sounds: SoundPlayer = $Sounds
@@ -42,6 +53,7 @@ var m_ghosts: Array[UnitView] = []
 @onready var m_unit_root: Node3D = $Grid/Units
 @onready var m_ghost_root: Node3D = $Grid/Ghosts
 @onready var m_painter: TilePainter = $Grid/TilePainter
+@onready var m_hidden_painter: TilePainter = $Grid/HiddenPainter
 @onready var m_walk_painter: TilePainter = $Grid/WalkPainter
 @onready var m_flood: MeshInstance3D = $Grid/Flood
 @onready var m_projectile: MeshInstance3D = $Grid/Projectile
@@ -61,6 +73,10 @@ func _ready() -> void:
 	var tile_mesh: ArrayMesh = surface.commit()
 	TILE_MATERIAL.set_shader_parameter(&"level_height", LEVEL_HEIGHT)
 	TILE_MATERIAL.set_shader_parameter(&"base_y", -BASE_DEPTH)
+	m_see_through_material = TILE_MATERIAL.duplicate()
+	m_see_through_material.shader = SEE_THROUGH_SHADER
+	m_see_through_material.set_shader_parameter(&"palette_mix", PALETTE_MIX)
+	m_see_through_material.render_priority = -1  # 윗면의 표시보다 먼저 그린다
 	for cell: Vector2i in BattleState.all_cells():
 		var tile: MeshInstance3D = MeshInstance3D.new()
 		tile.mesh = tile_mesh
@@ -84,7 +100,7 @@ func _process(delta: float) -> void:
 	if state:
 		_place_tiles()
 		_place_units()
-		if timeline:
+		if timeline or (marks and m_painted_view != rig.camera.global_basis.z):  # 돌리면 가려지는 칸이 바뀐다
 			_paint()
 		_paint_walk()
 
@@ -194,7 +210,7 @@ func _place_tiles() -> void:
 		var depth: float = flood_level * LEVEL_HEIGHT - 0.08
 		m_flood.position.y = depth / 2.0
 		m_flood.scale.y = maxf(depth, 0.01)
-	TILE_MATERIAL.set_shader_parameter(&"palette_mix", 1.0 if rig.is_flat else 0.4)
+	TILE_MATERIAL.set_shader_parameter(&"palette_mix", 1.0 if rig.is_flat else PALETTE_MIX)
 	m_unit_root.visible = not rig.is_flat
 	m_ghost_root.visible = not rig.is_flat
 
@@ -294,7 +310,9 @@ func _on_event_started(event: BattleEvent) -> void:
 # ---- 타일 위 표시. 아래에 깔리는 것부터 그린다.
 
 func _paint() -> void:
+	m_painted_view = rig.camera.global_basis.z
 	m_painter.begin()
+	m_hidden_painter.begin()
 	_paint_cracks()
 	if timeline:
 		_paint_water()
@@ -310,6 +328,8 @@ func _paint() -> void:
 			m_painter.border(marks.hover_cell, _top(marks.hover_cell), [], 0.035, Color(1.0, 1.0, 1.0, 0.8))
 	_paint_unit_rings()
 	m_painter.finish()
+	m_hidden_painter.finish()
+	_update_see_through()
 
 
 func _paint_cracks() -> void:
@@ -391,6 +411,7 @@ func _paint_area(cells: Array[Vector2i], color: Color, alpha: float, blink: floa
 	for cell: Vector2i in cells:
 		m_painter.fill(cell, _top(cell), Color(color, alpha), blink)
 		m_painter.border(cell, _top(cell), cells, 0.05, Color(color, 0.55), 0.45)
+	_paint_hidden(cells, color)
 
 
 func _paint_selection(cell: Vector2i) -> void:
@@ -414,6 +435,61 @@ func _paint_threat(threat: ThreatMap) -> void:
 	for cell: Vector2i in threat.dangers:
 		if threat.dangers[cell].arrow != Vector2i.ZERO:
 			m_painter.arrow(cell, _top(cell), threat.dangers[cell].arrow, RED if threat.dangers[cell].is_live else PINK)
+	_paint_hidden(live, RED)
+	_paint_hidden(blocked, PINK)
+
+
+func _paint_hidden(cells: Array[Vector2i], color: Color) -> void:
+	if not is_showing_hidden_marks:
+		return
+	for cell: Vector2i in cells:
+		if not _blockers_of(top_center(cell)).is_empty():
+			m_hidden_painter.fill(cell, _top(cell), Color(color, 0.6))
+			m_hidden_painter.border(cell, _top(cell), [], 0.06, Color(color, 0.9))
+
+
+## 마우스를 올린 블록이 뒤의 유닛이나 표시된 칸을 가리면 그 블록만 반투명하게 바꾼다.
+func _update_see_through() -> void:
+	var cell: Vector2i = BoardMarks.NO_CELL
+	if is_seeing_through and not timeline and _is_hiding_something(marks.hover_cell):
+		cell = marks.hover_cell
+	if cell == m_see_through_cell:
+		return
+	if m_tiles.has(m_see_through_cell):
+		m_tiles[m_see_through_cell].material_override = TILE_MATERIAL
+	if m_tiles.has(cell):
+		m_tiles[cell].material_override = m_see_through_material
+	m_see_through_cell = cell
+
+
+func _is_hiding_something(blocker: Vector2i) -> bool:
+	if blocker == BoardMarks.NO_CELL:
+		return false
+	var points: Array[Vector3] = []
+	var toward_camera: Vector3 = Basis(Vector3.UP, rig.rotation.y) * Vector3(0.0, 0.0, 0.3)
+	for unit: BattleUnit in state.units:
+		if not unit.is_dead:
+			points.append(top_center(unit.cell) + toward_camera)  # 발끝만 가려져도 가린 것으로 본다
+	var cells: Array[Vector2i] = marks.move_cells + marks.target_cells + marks.threat.dangers.keys()
+	if marks.preview:
+		cells.append_array(marks.preview.touched.keys() + marks.preview.wet_cells + marks.preview.moves.values())
+	for cell: Vector2i in cells:
+		points.append(top_center(cell))
+	return points.any(func(point: Vector3) -> bool: return _blockers_of(point).has(blocker))
+
+
+## 카메라에서 이 점을 볼 때 앞을 막는 칸들
+func _blockers_of(point: Vector3) -> Array[Vector2i]:
+	const STEP: float = 0.05
+	var blockers: Array[Vector2i] = []
+	var toward_camera: Vector3 = m_grid.global_basis.inverse() * rig.camera.global_basis.z
+	var position_now: Vector3 = point
+	while position_now.y < Balance.MAX_HEIGHT * LEVEL_HEIGHT:
+		position_now += toward_camera * STEP
+		var cell: Vector2i = Vector2i(floori(position_now.x), floori(position_now.z))
+		if m_tiles.has(cell) and _top(cell) > position_now.y and not blockers.has(cell):
+			blockers.append(cell)
+	return blockers
 
 
 func _paint_water() -> void:
