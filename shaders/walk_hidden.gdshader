@@ -4,7 +4,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_inverted, shad
 stencil_mode read, compare_not_equal, 1;
 
 void vertex() {
-	COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	if (!OUTPUT_IS_SRGB) {  // 웹용 렌더러는 정점 색을 그대로 내보낸다
+		COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	}
 }
 
 void fragment() {

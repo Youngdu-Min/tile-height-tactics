@@ -3,6 +3,7 @@
 # 빌드 결과물
 /build/
 *.pck
+!/web/index.pck
 *.zip
 
 # export 비밀번호와 서명 키

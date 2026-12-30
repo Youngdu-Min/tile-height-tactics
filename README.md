@@ -7,6 +7,7 @@
 ## 실행
 
 - **Windows(64비트):** [릴리즈 페이지](https://github.com/Youngdu-Min/tile-height-tactics/releases)에서 zip을 받아 압축을 풀고 `tile-height-tactics.exe`를 실행합니다. 서명하지 않은 파일이라 Windows SmartScreen 경고가 나올 수 있습니다.
+- **웹:** 저장소를 받아 이 폴더에서 `python -m http.server --directory web`을 실행하고 브라우저로 `http://localhost:8000`을 엽니다. PC 브라우저용이고, `index.html`을 바로 열면 실행되지 않습니다.
 - **소스에서 실행:** Godot 4.8에서 `project.godot`을 열고 F5를 누릅니다.
 
 ## 조작

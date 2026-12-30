@@ -1,0 +1,48 @@
+효과음 출처. 모두 CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+2026-12-30에 각 페이지에서 라이선스를 확인하고 받았다. 소리 내용은 고치지 않았다.
+
+80 CC0 RPG SFX
+만든 사람: rubberduck
+https://opengameart.org/content/80-cc0-rpg-sfx
+  blade_01.ogg
+  blade_02.ogg
+  blade_03.ogg
+  book_01.ogg
+  creature_die_01.ogg
+  creature_hurt_01.ogg
+  item_coins_04.ogg
+  item_stone_01.ogg
+  item_stone_02.ogg
+  item_stone_04.ogg
+  item_wood_01.ogg
+  item_wood_02.ogg
+  spell_fire_07.ogg
+  stones_01.ogg
+  stones_02.ogg
+
+75 CC0 breaking / falling / hit sfx
+만든 사람: rubberduck
+https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  bfh1_falling_04.ogg
+  bfh1_hit_02.ogg
+  bfh1_hit_06.ogg
+  bfh1_hit_07.ogg
+  bfh1_hit_08.ogg
+  bfh1_metal_falling_01.ogg
+  bfh1_misc_04.ogg
+  bfh1_rock_breaking_03.ogg
+  bfh1_rock_falling_01.ogg
+  bfh1_wood_hit_01.ogg
+
+40 CC0 water / splash / slime SFX
+만든 사람: rubberduck
+https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  splash_01.ogg
+  splash_04.ogg
+  splash_07.ogg
+  splash_08.ogg
+
+Thunder #2 (3113.ogg, 이름만 바꿈)
+만든 사람: Joseph SARDIN & Axeline T., BigSoundBank
+https://bigsoundbank.com/thunder-2-s3113.html
+  thunder_3113.ogg
