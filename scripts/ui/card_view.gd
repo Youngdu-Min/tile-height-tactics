@@ -1,6 +1,6 @@
 class_name CardView
 extends Panel
-## 손패의 카드 한 장: 비용, 이름, 그림, 효과, 주의. 글자가 번지지 않도록 확대하지 않고 크기에 맞춰 다시 배치한다.
+## 손패의 카드 한 장: 비용, 그림, 이름, 효과, 주의. 글자가 번지지 않도록 확대하지 않고 크기에 맞춰 다시 배치한다.
 
 const SIZE: Vector2 = Vector2(140.0, 172.0)
 const FONT_SIZE: float = 12.0
@@ -57,9 +57,11 @@ func set_zoom(zoom: float) -> void:
 	size = SIZE * zoom
 	pivot_offset = Vector2(size.x / 2.0, size.y)
 	_place(%Cost, Rect2(-9.0, -8.0, 30.0, 30.0))
-	_place(%Icon, Rect2(22.0, 6.0, 17.0, 17.0))
-	_place(%Title, Rect2(43.0, 4.0, 94.0, 21.0))
-	_place(%Diagram, Rect2(8.0, 28.0, 124.0, 78.0))
+	_place(%Diagram, Rect2(8.0, 8.0, 124.0, 78.0))
+	_place(%Title, Rect2(0.0, 87.0, SIZE.x, 21.0))
+	# 이름은 카드 가운데, 아이콘은 이름 바로 왼쪽
+	var title_width: float = %Title.get_theme_font(&"font").get_string_size(%Title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(TITLE_FONT_SIZE)).x
+	_place(%Icon, Rect2((SIZE.x - title_width) / 2.0 - 21.0, 89.0, 17.0, 17.0))
 	_place(%Text, Rect2(5.0, 110.0, 130.0, 58.0))
 	%Title.add_theme_font_size_override(&"font_size", roundi(TITLE_FONT_SIZE * zoom))
 	%Value.add_theme_font_size_override(&"font_size", roundi(16.0 * zoom))

@@ -19,6 +19,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4")
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Diagram" type="Control" parent="."]
