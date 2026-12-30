@@ -13,16 +13,11 @@ var m_rows: Dictionary[int, RosterRow] = {}
 
 func load_units(state: BattleState) -> void:
 	for row: RosterRow in m_rows.values():
-		row.get_parent().queue_free()
+		row.queue_free()
 	m_rows.clear()
 	for unit: BattleUnit in state.alive_units(true):
 		var row: RosterRow = ROW_SCENE.instantiate()
-		# 골라서 커져도 다른 칸이 밀리지 않게 자리를 미리 비워 둔다.
-		var slot: Control = Control.new()
-		slot.custom_minimum_size.y = RosterRow.OPEN_HEIGHT
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(slot)
-		slot.add_child(row)
+		add_child(row)
 		row.setup(unit)
 		row.pressed.connect(unit_chosen.emit.bind(unit.id))
 		row.action_chosen.connect(action_chosen.emit)

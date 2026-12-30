@@ -48,7 +48,9 @@ ambient_light_color = Color(0.9, 0.93, 1, 1)
 ambient_light_energy = 0.55
 
 [node name="RosterRow" type="Button"]
-custom_minimum_size = Vector2(152, 56)
+custom_minimum_size = Vector2(193, 56)
+size_flags_horizontal = 0
+clip_contents = true
 focus_mode = 0
 toggle_mode = true
 theme_override_styles/normal = SubResource("normal")
@@ -89,28 +91,15 @@ mouse_filter = 2
 expand_mode = 1
 
 [node name="Column" type="VBoxContainer" parent="Row"]
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 alignment = 1
 
-[node name="Actions" type="HBoxContainer" parent="Row/Column"]
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Move" type="TextureRect" parent="Row/Column/Actions"]
+[node name="Name" type="Label" parent="Row/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 22)
-mouse_filter = 2
-texture = ExtResource("3")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Weapon" type="TextureRect" parent="Row/Column/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 22)
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 13
 
 [node name="Hp" type="Control" parent="Row/Column"]
 unique_name_in_owner = true
@@ -119,7 +108,28 @@ script = ExtResource("2")
 pip_size = Vector2(7, 9)
 color = Color(0.286, 0.627, 1, 1)
 
-[node name="Weapons" type="HBoxContainer" parent="Row"]
+[node name="Actions" type="HBoxContainer" parent="Row"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Move" type="TextureRect" parent="Row/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Weapon" type="TextureRect" parent="Row/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Weapons" type="HBoxContainer" parent="Row/Actions"]
 unique_name_in_owner = true
 visible = false
 mouse_filter = 2
