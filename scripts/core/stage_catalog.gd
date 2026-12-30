@@ -13,6 +13,10 @@ static func all() -> Array[Dictionary]:
 	return s_stages
 
 
+static func win_condition(stage: Dictionary) -> String:
+	return "%d턴 안에 적 전멸" % stage.turn_limit
+
+
 static func to_cell(values: Array) -> Vector2i:
 	return Vector2i(int(values[0]), int(values[1]))
 

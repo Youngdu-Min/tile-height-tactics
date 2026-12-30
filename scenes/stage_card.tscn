@@ -27,7 +27,7 @@ unique_name_in_owner = true
 theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = 3
 
-[node name="Goal" type="Label" parent="Column"]
+[node name="WinCondition" type="Label" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 34)
 size_flags_vertical = 3

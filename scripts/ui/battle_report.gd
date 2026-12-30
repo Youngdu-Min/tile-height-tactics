@@ -1,23 +1,42 @@
 class_name BattleReport
 extends RefCounted
-## 계측을 글로 바꾼다. 결과 창과 보조 패널이 함께 쓴다.
+## 계측을 글로 바꾼다. 시작 창, 오른쪽 위 창, 결과 창, 보조 패널이 함께 쓴다.
 
 const GOOD: String = "66ff66"
 const BAD: String = "ff7777"
+const CHALLENGES: Array[String] = ["환경 처치(낙사·붕괴·익사)", "지형 조작 턴", "턴당 처치"]
 
 
-## 지표 4개를 BBCode 로. 앞의 셋만 목표가 있다.
+## 도전 과제 3개의 기준. 시작 창과 결과 창이 같은 글을 쓴다.
+static func challenge_conditions() -> Array[String]:
+	return [
+		"%.0f%% 이상" % (Balance.GOAL_ENVIRONMENT_KILLS * 100.0),
+		"%.0f%% 이상" % (Balance.GOAL_TERRAIN_TURNS * 100.0),
+		"%.1f 이상" % Balance.GOAL_KILLS_PER_TURN,
+	]
+
+
+static func challenge_lines() -> Array[String]:
+	var conditions: Array[String] = challenge_conditions()
+	var lines: Array[String] = []
+	for index: int in conditions.size():
+		lines.append("%s %s" % [CHALLENGES[index], conditions[index]])
+	return lines
+
+
+## 지표 4개를 BBCode 로. 앞의 셋이 도전 과제다.
 static func metric_lines(metrics: Dictionary) -> Array[String]:
 	var environment: float = _ratio(metrics.environment_kills, metrics.kills)
 	var terrain: float = _ratio(metrics.terrain_turns, metrics.turns)
 	var pace: float = _ratio(metrics.kills, metrics.turns)
+	var conditions: Array[String] = challenge_conditions()
 	return [
-		_line("환경 처치", "%.0f%%" % (environment * 100.0), environment >= Balance.GOAL_ENVIRONMENT_KILLS,
-			"목표 %.0f%%" % (Balance.GOAL_ENVIRONMENT_KILLS * 100.0)),
-		_line("지형 조작 턴", "%.0f%%" % (terrain * 100.0), terrain >= Balance.GOAL_TERRAIN_TURNS,
-			"목표 %.0f%%" % (Balance.GOAL_TERRAIN_TURNS * 100.0)),
-		_line("턴당 처치", "%.2f" % pace, pace >= Balance.GOAL_KILLS_PER_TURN,
-			"목표 %.1f" % Balance.GOAL_KILLS_PER_TURN),
+		_line(CHALLENGES[0], "%.0f%%" % (environment * 100.0), environment >= Balance.GOAL_ENVIRONMENT_KILLS,
+			conditions[0]),
+		_line(CHALLENGES[1], "%.0f%%" % (terrain * 100.0), terrain >= Balance.GOAL_TERRAIN_TURNS,
+			conditions[1]),
+		_line(CHALLENGES[2], "%.2f" % pace, pace >= Balance.GOAL_KILLS_PER_TURN,
+			conditions[2]),
 		_line("최대 연쇄", str(metrics.longest_chain), metrics.longest_chain > 0, ""),
 	]
 

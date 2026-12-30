@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_card.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/tile_info.tscn" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/unit_roster.gd" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/aims_panel.tscn" id="14"]
 
 [node name="BattleScreen" type="Node"]
 script = ExtResource("1")
@@ -38,6 +39,9 @@ offset_left = 8.0
 offset_top = 56.0
 theme_override_constants/separation = 4
 script = ExtResource("13")
+
+[node name="AimsPanel" parent="Ui" instance=ExtResource("14")]
+unique_name_in_owner = true
 
 [node name="EnemyCard" parent="Ui" instance=ExtResource("11")]
 unique_name_in_owner = true

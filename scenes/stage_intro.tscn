@@ -26,10 +26,37 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 theme_type_variation = &"Heading"
 
-[node name="Goal" type="Label" parent="Box/Column"]
-unique_name_in_owner = true
+[node name="Aims" type="HBoxContainer" parent="Box/Column"]
+theme_override_constants/separation = 16
+
+[node name="Win" type="PanelContainer" parent="Box/Column/Aims"]
+size_flags_horizontal = 3
+theme_type_variation = &"Card"
+
+[node name="Column" type="VBoxContainer" parent="Box/Column/Aims/Win"]
+
+[node name="Title" type="Label" parent="Box/Column/Aims/Win/Column"]
 theme_type_variation = &"SubHeading"
-autowrap_mode = 2
+text = "승리 조건"
+
+[node name="WinCondition" type="Label" parent="Box/Column/Aims/Win/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+
+[node name="Extra" type="PanelContainer" parent="Box/Column/Aims"]
+size_flags_horizontal = 3
+theme_type_variation = &"Card"
+
+[node name="Column" type="VBoxContainer" parent="Box/Column/Aims/Extra"]
+
+[node name="Title" type="Label" parent="Box/Column/Aims/Extra/Column"]
+theme_type_variation = &"SubHeading"
+text = "도전 과제 (선택)"
+
+[node name="Challenges" type="Label" parent="Box/Column/Aims/Extra/Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 13
+theme_override_constants/line_spacing = 4
 
 [node name="Note" type="Label" parent="Box/Column"]
 unique_name_in_owner = true

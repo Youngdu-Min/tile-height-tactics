@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/aims_panel.gd" id="1"]
+
+[node name="AimsPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(280, 0)
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -288.0
+offset_top = 56.0
+offset_right = -8.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="WinTitle" type="Label" parent="Column"]
+theme_type_variation = &"SubHeading"
+theme_override_font_sizes/font_size = 13
+text = "승리 조건"
+
+[node name="WinCondition" type="Label" parent="Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+
+[node name="ChallengeTitle" type="Label" parent="Column"]
+theme_type_variation = &"SubHeading"
+theme_override_font_sizes/font_size = 13
+text = "도전 과제 (선택)"
+
+[node name="Challenges" type="RichTextLabel" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+theme_override_constants/line_separation = 3
+theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/bold_font_size = 13

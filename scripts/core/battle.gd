@@ -82,10 +82,7 @@ func end_turn() -> void:
 			_run_enemy(enemy)
 	state.drown_units()
 	EnemyBrain.plan_all(state)
-	state.current_record.turn = state.turn
-	state.turn_records.append(state.current_record)
-	state.current_record = TurnRecord.new()
-	_judge()
+	_close_turn()
 	if state.is_over():
 		return
 	state.turn += 1
@@ -96,6 +93,12 @@ func end_turn() -> void:
 	for unit: BattleUnit in state.alive_units(true):
 		unit.has_moved = false
 		unit.has_acted = false
+
+
+## 내 턴에 적을 전멸시켰으면 턴 종료를 기다리지 않고 이긴다.
+func finish_if_cleared() -> void:
+	if not state.is_over() and state.alive_units(false).is_empty():
+		_close_turn()
 
 
 ## 계측 {turns, terrain_turns, kills, environment_kills, longest_chain}
@@ -123,6 +126,14 @@ func _run_enemy(enemy: BattleUnit) -> void:
 	elif not enemy.is_dead and not has_charged:
 		EnemyBrain.move(state, enemy)
 	state.note_chain()
+
+
+## 이번 턴의 기록을 남기고 승패를 가린다.
+func _close_turn() -> void:
+	state.current_record.turn = state.turn
+	state.turn_records.append(state.current_record)
+	state.current_record = TurnRecord.new()
+	_judge()
 
 
 func _judge() -> void:

@@ -19,7 +19,7 @@ func open(battle: Battle) -> void:
 	var passed: int = BattleReport.passed_goals(metrics)
 	%Title.text = "%s · %s" % ["승리" if state.is_won else "패배", state.over_reason]
 	var lines: Array[String] = BattleReport.metric_lines(metrics)
-	lines.append("[b]목표 %d/3[/b]" % passed)
+	lines.append("[b]도전 과제 %d/3[/b]" % passed)
 	if battle.is_debug_used:
 		lines.append("[color=#ff7777]디버그 높이 편집 사용[/color]")
 	%Metrics.text = "\n".join(lines)
