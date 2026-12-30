@@ -49,7 +49,6 @@ ambient_light_energy = 0.55
 
 [node name="RosterRow" type="Button"]
 custom_minimum_size = Vector2(152, 56)
-size_flags_horizontal = 0
 focus_mode = 0
 toggle_mode = true
 theme_override_styles/normal = SubResource("normal")
@@ -63,7 +62,7 @@ script = ExtResource("1")
 unique_name_in_owner = true
 own_world_3d = true
 msaa_3d = 2
-size = Vector2i(96, 96)
+size = Vector2i(144, 144)
 
 [node name="Camera" type="Camera3D" parent="Stage"]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.58, 0.78, 1.6)

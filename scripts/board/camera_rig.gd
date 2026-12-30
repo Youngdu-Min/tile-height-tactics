@@ -6,9 +6,10 @@ const ISO_PITCH: float = deg_to_rad(-36.0)
 const FLAT_PITCH: float = deg_to_rad(-90.0)
 const CAMERA_DISTANCE: float = 30.0
 
-## 화면에서 UI가 가리는 위·아래·오른쪽 폭(픽셀)
+## 화면에서 UI가 가리는 위·아래·왼쪽·오른쪽 폭(픽셀)
 var margin_top: float = 0.0
 var margin_bottom: float = 0.0
+var margin_left: float = 0.0
 var margin_right: float = 0.0
 var is_flat: bool = false
 
@@ -42,7 +43,7 @@ func set_flat(value: bool) -> void:
 ## 보드 전체가 UI 사이의 빈 곳에 들어오도록 크기와 중심을 맞춘다.
 func fit() -> void:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	var free: Vector2 = screen - Vector2(margin_right, margin_top + margin_bottom)
+	var free: Vector2 = screen - Vector2(margin_left + margin_right, margin_top + margin_bottom)
 	var pitch: float = absf(m_pivot.rotation.x)
 	var board_width: float = Balance.GRID_SIZE * (1.0 if is_flat else sqrt(2.0)) + 0.4
 	# 보드 뒤쪽 끝에 선 유닛의 머리부터 앞쪽 모서리의 밑동까지
@@ -50,7 +51,7 @@ func fit() -> void:
 	var bottom: float = board_width / 2.0 * sin(pitch) + BoardView.BASE_DEPTH * cos(pitch)
 	var units_per_pixel: float = maxf(board_width / free.x, (top + bottom) / free.y)
 	camera.size = units_per_pixel * screen.y
-	camera.h_offset = margin_right * 0.5 * units_per_pixel
+	camera.h_offset = (margin_right - margin_left) * 0.5 * units_per_pixel
 	camera.v_offset = (margin_top - margin_bottom) * 0.5 * units_per_pixel + (top - bottom) * 0.5
 
 

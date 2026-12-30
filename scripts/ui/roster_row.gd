@@ -1,12 +1,15 @@
 class_name RosterRow
 extends Button
-## 아군 한 명: 초상화, 이번 턴에 남은 이동·무기, 체력. 고르면 오른쪽으로 넓어지며 무기 버튼이 나온다.
+## 아군 한 명: 초상화, 이번 턴에 남은 이동·무기, 체력. 고르면 통째로 커지며 무기 버튼이 나온다.
 
 signal action_chosen(action_id: StringName)
 ## 무기 버튼. 빈 이름이면 아무 버튼에도 올라가 있지 않다.
 signal action_hovered(action_id: StringName)
 
 const BUTTON_SCENE: PackedScene = preload("res://scenes/action_button.tscn")
+## 고른 칸의 높이. 목록은 모든 칸에 이만큼 자리를 비워 둔다.
+const OPEN_HEIGHT: float = 80.0
+const HEIGHT: float = 56.0
 const WIDTH: float = 152.0
 const PADDING: float = 8.0
 const USED: Color = Color(1.0, 1.0, 1.0, 0.2)
@@ -41,7 +44,18 @@ func update_weapons(state: BattleState, unit: BattleUnit, selection: BoardMarks.
 		button.setup(button.action_id, WeaponRules.can_use(state, unit), selection.mode == button.action_id)
 	%Weapons.visible = is_open
 	%Weapon.visible = not is_open
-	custom_minimum_size.x = maxf(WIDTH, $Row.get_combined_minimum_size().x + PADDING)
+	_resize(is_open)
+
+
+## 자리의 왼쪽, 세로 가운데에 놓는다. scale 로 늘리면 흐려지므로 크기를 하나씩 바꾼다.
+func _resize(is_open: bool) -> void:
+	var height: float = OPEN_HEIGHT if is_open else HEIGHT
+	%Portrait.custom_minimum_size = Vector2.ONE * (height - PADDING)
+	%Move.custom_minimum_size = Vector2.ONE * (30.0 if is_open else 22.0)
+	%Hp.resize_pips(Vector2(9.0, 12.0) if is_open else Vector2(7.0, 9.0))
+	custom_minimum_size = Vector2(maxf(WIDTH, $Row.get_combined_minimum_size().x + PADDING), height)
+	size = custom_minimum_size
+	position = Vector2(0.0, (OPEN_HEIGHT - height) / 2.0)
 
 
 func _add_weapon(action_id: StringName) -> void:

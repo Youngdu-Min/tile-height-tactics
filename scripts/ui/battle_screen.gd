@@ -5,7 +5,7 @@ extends Node
 const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
 ## 왼쪽 아군 목록에서 펼친 칸의 폭
-const ROSTER_WIDTH: float = 250.0
+const ROSTER_WIDTH: float = 320.0
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
@@ -448,8 +448,9 @@ func _toggle_intents() -> void:
 
 func _toggle_panel() -> void:
 	m_side_panel.visible = not m_side_panel.visible
-	# 보드를 왼쪽으로 밀 때 아군 목록 밑으로는 들어가지 않게 한다.
-	m_board.rig.margin_right = m_side_panel.size.x - ROSTER_WIDTH if m_side_panel.visible else 0.0
+	# 패널을 열면 아군 목록과 패널 사이에 보드를 맞춘다.
+	m_board.rig.margin_left = ROSTER_WIDTH if m_side_panel.visible else 0.0
+	m_board.rig.margin_right = m_side_panel.size.x if m_side_panel.visible else 0.0
 	m_board.rig.fit()
 	_refresh()
 

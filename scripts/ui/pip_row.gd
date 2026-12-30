@@ -16,6 +16,11 @@ func set_counts(filled: int, total: int) -> void:
 	queue_redraw()
 
 
+func resize_pips(value: Vector2) -> void:
+	pip_size = value
+	set_counts(m_filled, m_total)
+
+
 func _draw() -> void:
 	for index: int in m_total:
 		var origin: Vector2 = Vector2(index * (pip_size.x + 3.0), (size.y - pip_size.y) / 2.0)
