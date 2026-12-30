@@ -22,7 +22,3 @@ static func name_of(action_id: StringName) -> String:
 		&"flood":
 			return "홍수"
 	return CardRules.NAMES[action_id] if CardRules.NAMES.has(action_id) else WeaponRules.NAMES[action_id]
-
-
-static func tooltip_of(action_id: StringName) -> String:
-	return "%s\n%s" % [name_of(action_id), HelpCatalog.action(action_id).what]

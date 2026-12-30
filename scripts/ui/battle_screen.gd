@@ -3,7 +3,7 @@ extends Node
 ## 게임 전체의 흐름: 스테이지 진입, 선택과 입력, 행동 실행, 화면 갱신.
 
 const TOP_MARGIN: float = 48.0
-const BOTTOM_MARGIN: float = 92.0
+const BOTTOM_MARGIN: float = 196.0
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
@@ -19,6 +19,7 @@ var m_debug_change: int = 0
 @onready var m_action_bar: ActionBar = %ActionBar
 @onready var m_side_panel: SidePanel = %SidePanel
 @onready var m_roster: UnitRoster = %Roster
+@onready var m_aims: AimsPanel = %AimsPanel
 @onready var m_enemy_card: EnemyCard = %EnemyCard
 @onready var m_tile_info: TileInfo = %TileInfo
 @onready var m_result: ResultPanel = %ResultPanel
@@ -41,6 +42,11 @@ func _ready() -> void:
 	m_roster.unit_chosen.connect(_on_roster_chosen)
 	m_action_bar.action_chosen.connect(_on_action_chosen)
 	m_action_bar.action_hovered.connect(_on_action_hovered)
+	m_action_bar.hand.card_grabbed.connect(_on_card_grabbed)
+	m_action_bar.hand.card_hovered.connect(_on_action_hovered)
+	m_action_bar.hand.card_dragged.connect(m_overlay.point_at)
+	m_action_bar.hand.card_dropped.connect(_on_card_dropped)
+	m_action_bar.hand.cancelled.connect(_cancel)
 	m_action_bar.animation_toggled.connect(_toggle_animation)
 	m_action_bar.help_requested.connect(_open_help)
 	m_action_bar.turn_ended.connect(_end_turn)
@@ -109,6 +115,7 @@ func _start_stage(index: int) -> void:
 	m_selection = BoardMarks.Selection.new()
 	m_debug_change = 0
 	m_board.load_battle(m_battle.state)
+	m_action_bar.hand.clear()
 	m_roster.load_units(m_battle.state)
 	m_stage_select.hide()
 	m_result.hide()
@@ -143,6 +150,7 @@ func _refresh() -> void:
 	if m_selection.enemy_id >= 0 and state.units[m_selection.enemy_id].is_dead:
 		m_selection.enemy_id = -1
 	m_roster.update_state(state, m_selection.unit_id)
+	m_aims.update_state(m_battle)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
 	m_top_bar.update_state(state, m_battle.stage.name)
 	m_top_bar.update_view(m_board.rig.is_flat, m_board.is_showing_numbers)
@@ -154,18 +162,22 @@ func _refresh() -> void:
 		if state.is_won:
 			m_unlocked_count = maxi(m_unlocked_count, mini(m_battle.stage_index + 2, StageCatalog.all().size()))
 		m_result.open(m_battle)
+		m_board.sounds.play_sound(&"win" if state.is_won else &"lose")
 
 
 func _refresh_board() -> void:
 	if not m_board.timeline:
 		m_board.refresh(m_battle.state, BoardMarks.build(m_battle.state, m_selection))
+	var preview: ActionPreview = m_board.marks.preview if m_board.marks else null
+	m_action_bar.hand.is_on_target = preview and preview.result
 	m_tile_info.show_cell(m_board.state, m_selection.hover)
 
 
 ## 규칙은 이미 실행됐다. before 는 실행 직전의 복제본이다.
-func _show_result(before: BattleState) -> void:
+func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
 	if m_is_animated and not m_battle.state.events.is_empty():
-		m_action_bar.update_state(before, m_selection)
+		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
+			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
 	else:
 		_refresh()
@@ -202,6 +214,9 @@ func _pick_target(cell: Vector2i) -> void:
 	var state: BattleState = m_battle.state
 	var action: StringName = m_selection.mode
 	if CardRules.ALL.has(action):
+		if CardRules.pick_count(state, action) == 0:  # 고를 칸이 없으면 보드 어디를 눌러도 쓴다
+			_perform(-1, action, [])
+			return
 		if CardRules.can_use(state, action) and CardRules.targets(state, action, m_selection.picks).has(cell):
 			m_selection.picks.append(cell)
 			if m_selection.picks.size() >= CardRules.pick_count(state, action):
@@ -217,6 +232,7 @@ func _pick_target(cell: Vector2i) -> void:
 	var here: BattleUnit = state.unit_at(cell)
 	if here:
 		_select_unit(here.id)
+		m_board.sounds.play_sound(&"select")
 		_refresh()
 	else:
 		_cancel()
@@ -228,6 +244,7 @@ func _click_board(cell: Vector2i) -> void:
 	var here: BattleUnit = state.unit_at(cell)
 	if here:
 		_select_unit(here.id)
+		m_board.sounds.play_sound(&"select")
 		_refresh()
 		return
 	if m_selection.unit_id >= 0:
@@ -249,6 +266,7 @@ func _on_roster_chosen(unit_id: int) -> void:
 		m_board.skip()
 	elif not m_battle.state.is_over():
 		_select_unit(unit_id)
+		m_board.sounds.play_sound(&"select")
 	_refresh()
 
 
@@ -262,16 +280,41 @@ func _on_action_chosen(action_id: StringName) -> void:
 		return
 	m_selection.picks = []
 	m_selection.mode = action_id
-	if CardRules.ALL.has(action_id) and CardRules.pick_count(m_battle.state, action_id) == 0:
-		_perform(-1, action_id, [])  # 고를 게 없으면 바로 실행한다
-		return
+	m_board.sounds.play_sound(&"select")
 	_refresh()
+
+
+## 카드는 잡기만 해서는 쓰이지 않는다. 보드에 놓거나 보드를 눌러야 쓴다.
+func _on_card_grabbed(card_id: StringName) -> void:
+	if m_board.timeline:
+		m_board.skip()
+		return
+	m_selection.hovered_action = &""
+	m_selection.picks = []
+	m_selection.mode = card_id
+	m_board.sounds.play_sound(&"card")
+	_refresh()
+
+
+func _on_card_dropped(point: Vector2) -> void:
+	var state: BattleState = m_battle.state
+	var card_id: StringName = m_selection.mode
+	var cell: Vector2i = m_board.cell_at(point)
+	var is_free: bool = CardRules.pick_count(state, card_id) == 0 and cell != BoardMarks.NO_CELL
+	if is_free or CardRules.targets(state, card_id, m_selection.picks).has(cell):
+		_pick_target(cell)
+	else:
+		_cancel()
 
 
 func _perform(unit_id: int, action_id: StringName, picks: Array[Vector2i]) -> void:
 	var before: BattleState = m_battle.state.copy()
 	Battle.perform(m_battle.state, unit_id, action_id, picks)
-	_reset_mode()
+	m_battle.finish_if_cleared()
+	if m_battle.state.is_over():
+		_select_unit(-1)
+	else:
+		_reset_mode()
 	_show_result(before)
 
 
@@ -281,11 +324,13 @@ func _end_turn() -> void:
 		return
 	if m_battle.state.is_over():
 		return
+	m_board.sounds.play_sound(&"end_turn")
 	_select_unit(-1)
 	m_selection.hovered_action = &""
 	var before: BattleState = m_battle.state.copy()
 	m_battle.end_turn()
-	_show_result(before)
+	m_action_bar.hand.discard_all()
+	_show_result(before, true)
 
 
 ## 적은 정보만 띄운다. -1이면 선택을 푼다.
@@ -327,6 +372,7 @@ func _edit_height(cell: Vector2i) -> void:
 	state.set_height(cell, state.height(cell) + m_debug_change)
 	state.is_debug_editing = false
 	state.drown_units()
+	m_battle.finish_if_cleared()
 	_refresh()
 
 

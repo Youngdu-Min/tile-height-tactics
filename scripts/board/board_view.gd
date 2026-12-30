@@ -10,6 +10,9 @@ const LEVEL_HEIGHT: float = 0.45
 const BASE_DEPTH: float = 0.45
 const UNIT_HEIGHT: float = 1.0
 const PROJECTILE_START: float = 0.35
+## 웹용 렌더러는 햇빛과 주변광을 더 밝게 더한다. PC 화면과 땅 색이 같아지도록 잰 값이다.
+const WEB_AMBIENT: float = 0.32
+const WEB_SUN: float = 0.28
 const RANGED_TYPES: Array[StringName] = [&"marksman", &"direct", &"arc"]
 const TILE_MATERIAL: ShaderMaterial = preload("res://assets/materials/tile.tres")
 
@@ -34,6 +37,7 @@ var m_units: Dictionary[int, UnitView] = {}
 var m_ghosts: Array[UnitView] = []
 
 @onready var rig: CameraRig = $CameraRig
+@onready var sounds: SoundPlayer = $Sounds
 @onready var m_grid: Node3D = $Grid
 @onready var m_unit_root: Node3D = $Grid/Units
 @onready var m_ghost_root: Node3D = $Grid/Ghosts
@@ -44,6 +48,9 @@ var m_ghosts: Array[UnitView] = []
 
 
 func _ready() -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		($Environment as WorldEnvironment).environment.ambient_light_energy = WEB_AMBIENT
+		($CameraRig/Sun as DirectionalLight3D).light_energy = WEB_SUN
 	m_grid.position = Vector3(-Balance.GRID_SIZE / 2.0, 0.0, -Balance.GRID_SIZE / 2.0)
 	var column: BoxMesh = BoxMesh.new()
 	var depth: float = Balance.MAX_HEIGHT * LEVEL_HEIGHT + BASE_DEPTH
@@ -117,6 +124,7 @@ func play(before: BattleState, events: Array[BattleEvent]) -> void:
 	state = before
 	timeline = BattleTimeline.new(before, events)
 	timeline.event_started.connect(_on_event_started)
+	sounds.begin_action()
 	timeline.start()
 	_clear_ghosts()
 	if timeline.is_finished:
@@ -258,6 +266,7 @@ func _clear_ghosts() -> void:
 
 
 func _on_event_started(event: BattleEvent) -> void:
+	sounds.play_event(event, state)
 	for unit_id: int in m_units:
 		if unit_id != event.unit_id:
 			m_units[unit_id].rest()

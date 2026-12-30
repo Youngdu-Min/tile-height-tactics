@@ -1,17 +1,23 @@
 class_name ActionButton
 extends Button
-## 아이콘만 있는 행동 버튼. 카드는 왼쪽 위에 비용 결정이 붙는다.
+## 아이콘만 있는 무기 버튼. 설명은 그림이 있는 툴팁으로 보여 준다.
+
+const ROW_SCENE: PackedScene = preload("res://scenes/action_info_row.tscn")
+const TEXT_WIDTH: float = 190.0
 
 var action_id: StringName
 
 
-## cost 가 음수면 비용 배지를 숨긴다.
-func setup(id: StringName, cost: int, is_usable: bool, is_selected: bool) -> void:
+func setup(id: StringName, is_usable: bool, is_selected: bool) -> void:
 	action_id = id
 	icon = Icons.TEXTURES[id]
-	tooltip_text = Icons.tooltip_of(id)
+	tooltip_text = Icons.name_of(id)
 	disabled = not is_usable
 	set_pressed_no_signal(is_selected)
-	$Cost.visible = cost >= 0
-	$Cost/Value.text = str(cost)
-	$Cost.modulate.a = 1.0 if is_usable else 0.4
+
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	var row: ActionInfoRow = ROW_SCENE.instantiate()
+	row.get_node(^"%Text").custom_minimum_size.x = TEXT_WIDTH
+	row.setup(action_id)
+	return row

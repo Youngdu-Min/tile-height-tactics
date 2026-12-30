@@ -52,6 +52,11 @@ func _draw() -> void:
 			_draw_unit(unit)
 
 
+## 다른 UI가 마우스를 잡고 있는 동안(카드 끌기) 가리키는 칸을 알려 준다.
+func point_at(point: Vector2) -> void:
+	_set_hover(board.cell_at(point))
+
+
 func _set_hover(cell: Vector2i) -> void:
 	if cell != m_hover:
 		m_hover = cell
