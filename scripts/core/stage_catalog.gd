@@ -23,6 +23,25 @@ static func tutorial() -> Dictionary:
 	return s_tutorial
 
 
+## 그 스테이지의 시작 높이를 파일에 쓴다. 높이 숫자만 바꾸고 나머지 글자는 그대로 둔다. 에디터에서 실행할 때만 된다.
+static func save_heights(index: int) -> bool:
+	var text: String = FileAccess.get_file_as_string(PATH)
+	var blocks: Array[RegExMatch] = RegEx.create_from_string("\"heights\"\\s*:\\s*\\[[\\d\\s,\\[\\]]*\\]").search_all(text)
+	if index < 0 or blocks.size() != all().size():
+		return false
+	var heights: Array = []
+	for row: Array in all()[index].heights:
+		heights.append_array(row)
+	var block: RegExMatch = blocks[index]
+	var numbers: Array[RegExMatch] = RegEx.create_from_string("\\d+").search_all(text, block.get_start(), block.get_end())
+	if numbers.size() != heights.size():
+		return false
+	for order: int in range(numbers.size() - 1, -1, -1):
+		text = text.substr(0, numbers[order].get_start()) + str(int(heights[order])) + text.substr(numbers[order].get_end())
+	var file: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
+	return file != null and file.store_string(text)
+
+
 static func win_condition(stage: Dictionary) -> String:
 	return "%d턴 안에 적 전멸" % stage.turn_limit
 

@@ -65,6 +65,7 @@ func _ready() -> void:
 	m_turn_panel.menu_requested.connect(_open_menu)
 	m_side_panel.intents_toggled.connect(_toggle_intents)
 	m_side_panel.debug_height_changed.connect(_set_debug_change)
+	m_side_panel.save_requested.connect(_save_heights)
 	m_result.next_requested.connect(func() -> void: _start_stage(m_battle.stage_index + 1))
 	m_result.retry_requested.connect(_retry)
 	m_result.stage_list_requested.connect(_open_stage_select)
@@ -129,10 +130,7 @@ func _input(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			_end_turn()
 		KEY_ESCAPE:
-			if _has_selection():
-				_cancel()
-			else:
-				_open_menu()
+			_open_menu()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -465,10 +463,6 @@ func _default_mode() -> StringName:
 	return WeaponRules.OF[unit.type][0] if WeaponRules.can_use(m_battle.state, unit) else &""
 
 
-func _has_selection() -> bool:
-	return m_selection.mode != _default_mode() or m_selection.unit_id >= 0 or m_selection.enemy_id >= 0
-
-
 ## 잡은 무기·카드를 내려놓는다. 내려놓을 게 없으면 선택을 푼다.
 func _cancel() -> void:
 	if m_selection.mode == _default_mode():
@@ -478,14 +472,24 @@ func _cancel() -> void:
 	_refresh()
 
 
+## 시작 높이에도 같은 변화를 남겨 재시작해도 이어진다. 카드와 붕괴로 바뀐 높이는 시작 높이에 섞이지 않는다.
 func _edit_height(cell: Vector2i) -> void:
 	var state: BattleState = m_battle.state
+	var old_height: int = state.height(cell)
 	m_battle.is_debug_used = true
 	state.is_debug_editing = true
-	state.set_height(cell, state.height(cell) + m_debug_change)
+	state.set_height(cell, old_height + m_debug_change)
+	var row: Array = m_battle.stage.heights[cell.y]
+	row[cell.x] = clampi(int(row[cell.x]) + state.height(cell) - old_height, 0, Balance.MAX_HEIGHT)
 	state.is_debug_editing = false
 	state.drown_units()
 	m_battle.finish_if_cleared()
+	_refresh()
+
+
+func _save_heights() -> void:
+	var is_saved: bool = StageCatalog.save_heights(m_battle.stage_index)
+	m_battle.state.add_log("높이 저장" if is_saved else "저장 실패")
 	_refresh()
 
 

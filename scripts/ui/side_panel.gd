@@ -5,6 +5,7 @@ extends PanelContainer
 ## 0이면 디버그 편집을 끈다.
 signal debug_height_changed(change: int)
 signal intents_toggled
+signal save_requested
 
 @onready var m_text: RichTextLabel = %Text
 @onready var m_log: RichTextLabel = %Log
@@ -13,6 +14,8 @@ signal intents_toggled
 
 func _ready() -> void:
 	%Intents.pressed.connect(intents_toggled.emit)
+	%Save.pressed.connect(save_requested.emit)
+	%Save.visible = OS.has_feature("editor")  # 내보낸 게임은 res:// 에 쓸 수 없다
 	for change: int in m_debug_buttons:
 		m_debug_buttons[change].pressed.connect(func() -> void: debug_height_changed.emit(change))
 

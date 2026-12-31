@@ -53,6 +53,11 @@ unique_name_in_owner = true
 focus_mode = 0
 text = "끔"
 
+[node name="Save" type="Button" parent="Column/Debug"]
+unique_name_in_owner = true
+focus_mode = 0
+text = "저장"
+
 [node name="LogTitle" type="Label" parent="Column"]
 theme_type_variation = &"SubHeading"
 theme_override_font_sizes/font_size = 13
