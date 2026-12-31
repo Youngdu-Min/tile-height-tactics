@@ -428,6 +428,13 @@ func _end_turn() -> void:
 	m_board.sounds.play_sound(&"end_turn")
 	_select_unit(-1)
 	m_selection.hovered_action = &""
+	if m_tutorial.play_notice(_resolve_turn):
+		_refresh()
+	else:
+		_resolve_turn()
+
+
+func _resolve_turn() -> void:
 	var before: BattleState = m_battle.state.copy()
 	m_battle.end_turn()
 	m_tutorial.add_blocked_attack(m_battle.state.events)

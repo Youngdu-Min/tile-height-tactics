@@ -56,7 +56,7 @@ func _draw() -> void:
 		_draw_popup(popup)
 
 
-func pop_up(text: String, point: Vector2, font_size: int, color: Color, duration: float) -> void:
+func pop_up(text: String, point: Vector2, font_size: int, color: Color, duration: float) -> PoppedText:
 	var popup: PoppedText = PoppedText.new()
 	popup.text = text
 	popup.point = point
@@ -64,6 +64,7 @@ func pop_up(text: String, point: Vector2, font_size: int, color: Color, duration
 	popup.color = color
 	popup.duration = duration
 	m_popups.append(popup)
+	return popup
 
 
 ## 튀어나온 글자만 남기고 모두 지운다.

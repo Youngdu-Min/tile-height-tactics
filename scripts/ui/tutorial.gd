@@ -28,6 +28,7 @@ const TILT_TIME: float = 0.7
 const HINT_DELAY: float = 0.4
 const GLOW_TIME: float = 0.9
 const HINT_REST: float = 3.0
+## 턴 종료를 누른 뒤 적이 돌아보고 움직이기까지
 const NOTICE_TIME: float = 0.9
 const SLOW_SPEED: float = 0.3
 
@@ -45,6 +46,8 @@ var m_time: float = 0.0
 ## 되돌리기, 카드 되돌아가기, 마침 연출이 도는 동안. 이때는 아무 행동도 받지 않는다.
 var m_pause: Tween
 var m_checkpoint: BattleState
+## 적 머리 위의 "!". 도는 동안에도 머리를 따라간다.
+var m_notice: TutorialMarks.PoppedText
 
 @onready var m_marks: TutorialMarks = %Marks
 
@@ -68,6 +71,8 @@ func _process(delta: float) -> void:
 	if not is_active:
 		return
 	m_marks.clear_guides()
+	if m_notice:
+		m_notice.point = _notice_point()
 	if m_board.timeline or m_pause or m_step == Step.DONE:
 		return
 	m_time += delta
@@ -81,8 +86,7 @@ func _process(delta: float) -> void:
 		Step.ROTATE:
 			_play_rotate_hint()
 		Step.INSPECT:
-			if m_time > NOTICE_TIME:
-				_point_down(_unit_point(ENEMY_ID))
+			_point_down(_unit_point(ENEMY_ID))
 		Step.WAIT, Step.BLOCK:
 			m_action_bar.glow_end_turn(0.5 - 0.5 * cos(m_time * 5.0))
 		Step.STRIKE:
@@ -113,6 +117,7 @@ func stop() -> void:
 		m_pause.kill()
 		m_pause = null
 	m_checkpoint = null
+	m_notice = null
 	m_marks.clear()
 	_reset_effects()
 	m_board.playback_speed = 1.0
@@ -208,6 +213,21 @@ func add_blocked_attack(events: Array[BattleEvent]) -> void:
 		events.push_front(BattleEvent.create(BattleEvent.Kind.ATTACK, HILL, ENEMY_ID))
 
 
+## 4번에서 턴을 넘기면 적이 돌아보고 "!"가 뜬 뒤에 on_end 로 턴을 처리한다. 보여 줄 것이 없으면 false.
+func play_notice(on_end: Callable) -> bool:
+	if not is_active or m_step != Step.WAIT:
+		return false
+	_reset_effects()
+	m_action_bar.is_turn_locked = true
+	m_board.turn_unit(ENEMY_ID, HILL - m_battle.state.units[ENEMY_ID].cell)
+	m_notice = m_marks.pop_up("!", _notice_point(), 46, Glyphs.DEATH, NOTICE_TIME)
+	_pause_for(NOTICE_TIME, func() -> void:
+		m_notice = null
+		m_marks.clear()
+		on_end.call())
+	return true
+
+
 # ---- 단계
 
 func _begin(step: Step) -> void:
@@ -229,9 +249,6 @@ func _begin(step: Step) -> void:
 	match step:
 		Step.ROTATE:
 			m_board.rig.face_front()
-		Step.INSPECT:
-			m_board.turn_unit(ENEMY_ID, HILL - m_battle.state.units[ENEMY_ID].cell)
-			m_marks.pop_up("!", _unit_point(ENEMY_ID) - Vector2(0.0, 18.0), 46, Glyphs.DEATH, NOTICE_TIME)
 		Step.STRIKE:
 			m_turn_panel.play_turn_change(m_battle.state)
 		Step.RAISE:
@@ -362,6 +379,10 @@ func _outline_cell(cell: Vector2i, zoom: float = 1.0, color: Color = TutorialMar
 ## 머리 위 체력 칸보다 조금 위
 func _unit_point(unit_id: int) -> Vector2:
 	return m_board.to_screen(m_board.unit_position(unit_id) + Vector3.UP * 1.08) - Vector2(0.0, 18.0)
+
+
+func _notice_point() -> Vector2:
+	return _unit_point(ENEMY_ID) - Vector2(0.0, 24.0)
 
 
 func _cell_point(cell: Vector2i, rise: float) -> Vector2:
