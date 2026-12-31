@@ -24,10 +24,11 @@ static func play(control: Control, zoom: float = 1.35, count: int = 1, delay: fl
 
 
 static func stop(control: Control) -> void:
-	var tween: Tween = control.get_meta(&"pulse", null) as Tween
-	if tween:
-		tween.kill()
-	control.remove_meta(&"pulse")
+	if control.has_meta(&"pulse"):
+		var tween: Tween = control.get_meta(&"pulse") as Tween
+		if tween:
+			tween.kill()
+		control.remove_meta(&"pulse")
 	control.scale = Vector2.ONE
 	control.rotation = 0.0
 	control.modulate = Color.WHITE
