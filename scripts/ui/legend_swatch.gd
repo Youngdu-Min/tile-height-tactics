@@ -12,11 +12,6 @@ func setup(kind: String) -> void:
 func _draw() -> void:
 	var center: Vector2 = size / 2.0
 	match m_kind:
-		"circle", "triangle", "square":
-			Glyphs.shape(self, StringName(m_kind), center - Vector2(9.0, 0.0), 7.0, UnitView.PLAYER_COLOR)
-			Glyphs.shape(self, StringName(m_kind), center + Vector2(9.0, 0.0), 7.0, UnitView.ENEMY_COLOR)
-		"diamond":
-			Glyphs.shape(self, &"diamond", center, 7.0, UnitView.ENEMY_COLOR)
 		"hp":
 			for index: int in 4:
 				draw_rect(Rect2(center + Vector2(index * 9.0 - 17.5, -5.0), Vector2(8.0, 10.0)), UnitView.ENEMY_COLOR if index < 2 else BoardOverlay.LOSS)

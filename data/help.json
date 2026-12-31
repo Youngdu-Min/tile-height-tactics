@@ -34,43 +34,37 @@
 			"map": ["1111", "1001", "1001", "1111"], "units": [["melee", 1, 2]], "picks": []}
 	},
 	"enemies": {
-		"melee": {"what": "HP {melee_hp} · 이동 {melee_move}", "note": "{melee_damage}딜", "rule": "같은 높이만 때린다."},
-		"direct": {"what": "HP {direct_hp} · 이동 {direct_move}", "note": "{direct_damage}딜", "rule": "위로는 못 쏘고 턱에 막힌다."},
-		"arc": {"what": "HP {arc_hp} · 이동 {arc_move}", "note": "{arc_damage}딜", "rule": "턱을 넘겨 쏜다."},
-		"charge": {"what": "HP {charge_hp} · 이동 {charge_move}", "note": "{charge_damage}딜, {charge_push}칸 밀기", "rule": "오르막 턱에 막힌다."}
+		"melee": {"note": "{melee_damage}딜", "rule": "같은 높이만 때린다."},
+		"direct": {"note": "{direct_damage}딜", "rule": "위로는 못 쏘고 턱에 막힌다."},
+		"arc": {"note": "{arc_damage}딜", "rule": "턱을 넘겨 쏜다."},
+		"charge": {"note": "{charge_damage}딜, {charge_push}칸 밀기", "rule": "오르막 턱에 막힌다."}
 	},
 	"turn": ["[b]내 턴[/b]\n이동 1 · 무기 1 · 카드", "[b]홍수[/b]\n수위 상승", "[b]적 공격[/b]\n예고한 칸", "[b]적 이동[/b]", "[b]새 예고[/b]\n빨간 칸"],
-	"turn_note": "매 턴 손패 {hand}장, 결정 {energy}개. 남아도 넘어가지 않는다. 제한 턴 안에 적을 전멸시키면 승리.",
+	"turn_note": "매 턴 손패 {hand}장, 결정 {energy}개. 남아도 넘어가지 않고, 덱은 같은 순서로 다시 돈다. 제한 턴 안에 적을 전멸시키면 승리.",
 	"rules": [
 		{"text": "1층은 오르내린다", "heights": [1, 2], "units": [["binder", 0]], "mark": "ok"},
 		{"text": "2층 오르기는 아군만, 이동 끝", "heights": [0, 2], "units": [["binder", 0]], "mark": "ok"},
 		{"text": "{fall}층 떨어지면 즉사", "heights": [2, 0], "units": [["melee", 0]], "mark": "death"},
 		{"text": "부딪히면 둘 다 -{collision}", "heights": [1, 1], "units": [["melee", 0], ["direct", 1]], "mark": "hit"},
 		{"text": "내구 0이면 꺼지고 번진다", "heights": [2, 1, 2], "units": [], "mark": "collapse"},
-		{"text": "근접은 같은 높이만", "heights": [1, 2], "units": [["melee", 0], ["binder", 1]], "mark": "no"},
-		{"text": "직사는 위를 못 쏜다", "heights": [1, 1, 2], "units": [["direct", 0], ["marksman", 2]], "mark": "no"},
 		{"text": "직사는 턱에 막힌다", "heights": [1, 2, 1], "units": [["direct", 0], ["marksman", 2]], "mark": "no"},
 		{"text": "곡사는 못 막는다", "heights": [1, 2, 1], "units": [["arc", 0], ["marksman", 2]], "mark": "arc"},
 		{"text": "물에 잠기면 즉사", "heights": [1, 0, 1], "units": [["melee", 1]], "mark": "drown"}
 	],
 	"keys": [
-		[["좌클릭"], "선택 · 이동 · 공격 · 적 정보"],
+		[["좌클릭"], "선택 · 이동 · 공격 · 적 정보 · 덱 보기"],
 		[["우클릭"], "취소"],
 		[["Esc"], "취소 · 메뉴"],
 		[["Backspace"], "턴 종료"],
 		[["Q", "E"], "회전"],
-		[["Space"], "납작 뷰"],
+		[["Space"], "납작 뷰 · 연출 건너뛰기"],
 		[["Tab"], "높이 숫자"],
 		[["A"], "연출 켜기/끄기"],
-		[["I"], "적 예고 목록"],
+		[["I"], "적 예고 목록 (보조 패널 안)"],
 		[["P"], "보조 패널"],
 		[["?"], "도움말"]
 	],
 	"legend": [
-		["circle", "포박병 / 근접"],
-		["triangle", "사수 / 직사"],
-		["square", "공병 / 돌진"],
-		["diamond", "곡사"],
 		["hp", "깜빡임 = 잃을 체력"],
 		["stun", "경직: 아무것도 못 함"],
 		["bind", "속박: 이동만 못 함"],

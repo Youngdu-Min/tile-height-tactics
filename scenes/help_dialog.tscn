@@ -59,15 +59,6 @@ theme_override_font_sizes/font_size = 13
 unique_name_in_owner = true
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 14
-columns = 5
-
-[node name="EnemyTitle" type="Label" parent="Box/Tabs/규칙/Column"]
-theme_type_variation = &"SubHeading"
-text = "적 공격 범위"
-
-[node name="Enemies" type="GridContainer" parent="Box/Tabs/규칙/Column"]
-unique_name_in_owner = true
-theme_override_constants/h_separation = 12
 columns = 4
 
 [node name="조작·범례" type="HBoxContainer" parent="Box/Tabs"]

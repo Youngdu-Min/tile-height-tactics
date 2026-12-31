@@ -111,10 +111,7 @@ static func help_values() -> Dictionary:
 		"spread": COLLAPSE_SPREAD, "collapse_chain": COLLAPSE_CHAIN_MAX, "knock_chain": KNOCKBACK_CHAIN_MAX,
 		"water_down": WATER_COST_DOWN, "water_flat": WATER_COST_FLAT, "flood_interval": FLOOD_INTERVAL,
 		"flood_max": FLOOD_MAX, "energy": ENERGY_PER_TURN, "hand": HAND_SIZE,
-		"melee_hp": ENEMY_HP[&"melee"], "melee_move": ENEMY_MOVE[&"melee"], "melee_damage": ENEMY_DAMAGE[&"melee"],
-		"direct_hp": ENEMY_HP[&"direct"], "direct_move": ENEMY_MOVE[&"direct"], "direct_damage": ENEMY_DAMAGE[&"direct"],
-		"direct_range": DIRECT_RANGE, "arc_hp": ENEMY_HP[&"arc"], "arc_move": ENEMY_MOVE[&"arc"],
-		"arc_damage": ENEMY_DAMAGE[&"arc"], "arc_range": ARC_RANGE, "charge_hp": ENEMY_HP[&"charge"],
-		"charge_move": ENEMY_MOVE[&"charge"], "charge_damage": ENEMY_DAMAGE[&"charge"],
+		"melee_damage": ENEMY_DAMAGE[&"melee"], "direct_damage": ENEMY_DAMAGE[&"direct"], "direct_range": DIRECT_RANGE,
+		"arc_damage": ENEMY_DAMAGE[&"arc"], "arc_range": ARC_RANGE, "charge_damage": ENEMY_DAMAGE[&"charge"],
 		"charge_distance": CHARGE_DISTANCE, "charge_push": CHARGE_KNOCKBACK, "charge_tile": CHARGE_TILE_DAMAGE,
 	}

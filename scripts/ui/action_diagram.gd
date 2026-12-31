@@ -43,20 +43,6 @@ func setup(action_id: StringName, scene: Dictionary) -> void:
 		_mark(m_preview.wet_cells, BoardView.WET)
 
 
-## 평평한 맵 구석에 선 적의 공격 범위. 상하좌우가 같으므로 한쪽만 그린다.
-func setup_enemy(type: StringName) -> void:
-	m_size = Vector2i(6, 6)
-	m_state = _build_state({"map": ["111111", "111111", "111111", "111111", "111111", "111111"], "units": [[String(type), 0, 5]]})
-	var enemy: BattleUnit = m_state.units[0]
-	var cells: Array = BattleState.all_cells().filter(func(cell: Vector2i) -> bool: return EnemyBrain.can_hit(m_state, type, enemy.cell, cell))
-	if type == &"charge":
-		for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT]:
-			cells.append_array(EnemyBrain.simulate_charge(m_state, enemy, enemy.cell, direction).path)
-	m_areas.clear()
-	_mark(cells, BoardView.RED)
-	queue_redraw()
-
-
 ## 평지에서 적의 공격이 닿는 칸과 피해. 적이 한가운데에 있다.
 func setup_attack(type: StringName, attack: StringName) -> void:
 	m_damages = EnemyAttacks.damages(type, attack)

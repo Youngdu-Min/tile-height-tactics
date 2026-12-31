@@ -11,10 +11,6 @@ func _ready() -> void:
 	_fill_turn(HelpCatalog.section("turn"))
 	for rule: Dictionary in HelpCatalog.section("rules"):
 		_add_rule(rule)
-	for type: String in HelpCatalog.section("enemies"):
-		var row: ActionInfoRow = ROW_SCENE.instantiate()
-		%Enemies.add_child(row)
-		row.setup_enemy(StringName(type))
 	for entry: Array in HelpCatalog.section("keys"):
 		_add_key(entry[0], entry[1])
 	for entry: Array in HelpCatalog.section("legend"):

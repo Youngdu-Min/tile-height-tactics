@@ -1,6 +1,6 @@
 class_name ActionInfoRow
 extends HBoxContainer
-## 행동이나 적 하나의 설명: 그림, 이름, 비용, 한두 줄
+## 행동 하나의 설명: 그림, 이름, 비용, 한두 줄
 
 
 func setup(action_id: StringName) -> void:
@@ -17,11 +17,6 @@ func setup_locked(action_id: StringName) -> void:
 	setup(action_id)
 	%Text.text = "%s\n%d스테이지부터" % [_title(action_id), StageCatalog.unlock_stage_of(action_id)]
 	modulate.a = 0.45
-
-
-func setup_enemy(type: StringName) -> void:
-	%Diagram.setup_enemy(type)
-	_show_text("[b][color=#ffffff]%s[/color][/b]" % BattleUnit.NAMES[type], HelpCatalog.section("enemies")[type])
 
 
 func _title(action_id: StringName) -> String:
