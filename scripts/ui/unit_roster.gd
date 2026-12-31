@@ -25,6 +25,11 @@ func load_units(state: BattleState) -> void:
 		m_rows[unit.id] = row
 
 
+## 무기 버튼의 화면 위치
+func weapon_rect(unit_id: int, action_id: StringName) -> Rect2:
+	return m_rows[unit_id].weapon_rect(action_id)
+
+
 func update_state(state: BattleState, selection: BoardMarks.Selection) -> void:
 	for unit_id: int in m_rows:
 		m_rows[unit_id].update_state(state, state.units[unit_id])

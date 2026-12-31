@@ -6,6 +6,7 @@ const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
 ## 왼쪽 아군 목록에서 펼친 칸의 폭
 const ROSTER_WIDTH: float = 306.0
+const PILE_STAGE_INDEX: int = 2
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
@@ -14,6 +15,9 @@ var m_is_animated: bool = true
 var m_is_showing_intents: bool = false
 ## 디버그 높이 편집. 0이면 꺼져 있다.
 var m_debug_change: int = 0
+## 처음으로 뽑을 카드가 남는 스테이지에서 더미를 까닥였는가. 게임을 켠 뒤 한 번씩만 한다.
+var m_is_deck_nudged: bool = false
+var m_is_discard_nudged: bool = false
 
 @onready var m_board: BoardView = $Board
 @onready var m_overlay: BoardOverlay = %Overlay
@@ -30,6 +34,7 @@ var m_debug_change: int = 0
 @onready var m_help: HelpDialog = %HelpDialog
 @onready var m_menu: BattleMenu = %BattleMenu
 @onready var m_deck_dialog: DeckDialog = %DeckDialog
+@onready var m_tutorial: Tutorial = %Tutorial
 
 
 func _ready() -> void:
@@ -63,10 +68,15 @@ func _ready() -> void:
 	m_result.next_requested.connect(func() -> void: _start_stage(m_battle.stage_index + 1))
 	m_result.retry_requested.connect(_retry)
 	m_result.stage_list_requested.connect(_open_stage_select)
-	m_intro.started.connect(m_intro.hide)
+	m_intro.started.connect(_on_intro_started)
 	m_intro.stage_list_requested.connect(_open_stage_select)
 	m_stage_select.stage_chosen.connect(_start_stage)
 	m_stage_select.unlock_all_requested.connect(_unlock_all)
+	m_tutorial.setup(m_board, m_action_bar, m_turn_panel, m_roster)
+	m_tutorial.step_started.connect(_on_tutorial_step_started)
+	m_tutorial.skipped.connect(_open_stage_select)
+	m_tutorial.next_requested.connect(_start_stage.bind(0))
+	m_tutorial.stage_list_requested.connect(_open_stage_select)
 	m_board.rig.margin_top = TOP_MARGIN
 	m_board.rig.margin_bottom = BOTTOM_MARGIN
 	m_board.rig.fit()
@@ -91,6 +101,8 @@ func _input(event: InputEvent) -> void:
 			return
 	if m_intro.visible or m_stage_select.visible:
 		return
+	if m_tutorial.is_active and key.physical_keycode in [KEY_TAB, KEY_A, KEY_I, KEY_P]:
+		return
 	# 한글 입력 상태에서도 듣도록 자판의 위치로 읽는다.
 	match key.physical_keycode:
 		KEY_Q:
@@ -102,6 +114,8 @@ func _input(event: InputEvent) -> void:
 		KEY_SPACE:
 			if m_board.timeline:
 				m_board.skip()
+			elif m_tutorial.is_active:
+				m_tutorial.skip_effect()
 			else:
 				_toggle_flat()
 		KEY_A:
@@ -127,7 +141,9 @@ func _input(event: InputEvent) -> void:
 # ---- 스테이지
 
 func _start_stage(index: int) -> void:
-	m_battle = Battle.new(index)
+	m_tutorial.stop()
+	var is_tutorial: bool = index == StageCatalog.TUTORIAL_INDEX
+	m_battle = Battle.new(index, StageCatalog.tutorial() if is_tutorial else {})
 	m_selection = BoardMarks.Selection.new()
 	m_debug_change = 0
 	m_board.load_battle(m_battle.state)
@@ -136,8 +152,17 @@ func _start_stage(index: int) -> void:
 	m_stage_select.hide()
 	m_result.hide()
 	m_menu.hide()
-	_refresh()
+	m_aims.visible = not is_tutorial
+	if is_tutorial:
+		m_intro.hide()
+		if m_side_panel.visible:
+			_toggle_panel()
+		if m_board.rig.is_flat:
+			_toggle_flat()
+		m_tutorial.start(m_battle)
+		return
 	m_intro.open(m_battle.stage)
+	_refresh()
 
 
 func _retry() -> void:
@@ -145,9 +170,25 @@ func _retry() -> void:
 
 
 func _open_stage_select() -> void:
+	m_tutorial.stop()
+	if m_board.timeline:  # 연습은 재생 중에도 건너뛸 수 있다
+		m_board.skip()
 	m_intro.hide()
 	m_menu.hide()
 	m_stage_select.open(m_unlocked_count)
+
+
+func _on_intro_started() -> void:
+	m_intro.hide()
+	_nudge_piles()
+
+
+## 연습은 단계마다 선택을 풀고 시작한다.
+func _on_tutorial_step_started(keeps_selection: bool) -> void:
+	if not keeps_selection:
+		_select_unit(-1)
+		m_selection.hovered_action = &""
+	_refresh()
 
 
 func _unlock_all() -> void:
@@ -165,12 +206,12 @@ func _open_menu() -> void:
 
 
 func _open_deck() -> void:
-	if not m_board.timeline:
+	if not m_board.timeline and not m_tutorial.is_active:
 		m_deck_dialog.open(m_battle.state.deck)
 
 
 func _open_discards() -> void:
-	if not m_board.timeline:
+	if not m_board.timeline and not m_tutorial.is_active:
 		m_deck_dialog.open_discards(m_battle.state.deck)
 
 
@@ -186,15 +227,31 @@ func _refresh() -> void:
 	m_aims.update_state(m_battle)
 	m_turn_panel.update_state(state)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
-	m_action_bar.update_state(state, m_selection)
+	if not m_tutorial.is_holding_hand():
+		m_action_bar.update_state(state, m_selection)
 	_update_view_buttons()
 	m_side_panel.update_state(m_battle, m_selection.unit_id, m_is_showing_intents, m_debug_change)
 	_refresh_board()
-	if state.is_over() and not m_result.visible:
+	if m_battle.is_tutorial():
+		m_tutorial.update_state(m_battle, m_selection)
+	elif state.is_over() and not m_result.visible:
 		if state.is_won:
 			m_unlocked_count = maxi(m_unlocked_count, mini(m_battle.stage_index + 2, StageCatalog.all().size()))
 		m_result.open(m_battle)
 		m_board.sounds.play_sound(&"win" if state.is_won else &"lose")
+	_nudge_piles()
+
+
+## 덱이 손패보다 커지는 첫 스테이지에서 눌러 볼 수 있는 더미를 알려 준다.
+func _nudge_piles() -> void:
+	if m_battle.stage_index != PILE_STAGE_INDEX or m_intro.visible or m_battle.state.is_over():
+		return
+	if not m_is_deck_nudged and m_battle.state.turn == 1:
+		m_is_deck_nudged = true
+		m_action_bar.nudge_deck(0.8)
+	elif not m_is_discard_nudged and m_battle.state.turn == 2:
+		m_is_discard_nudged = true
+		m_action_bar.nudge_discard(0.8)
 
 
 func _refresh_board() -> void:
@@ -207,13 +264,18 @@ func _refresh_board() -> void:
 
 ## 규칙은 이미 실행됐다. before 는 실행 직전의 복제본이다.
 func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
-	if m_is_animated and not m_battle.state.events.is_empty():
+	if _is_playing_events() and not m_battle.state.events.is_empty():
 		m_roster.update_weapons(m_battle.state, m_selection)
 		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
 			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
 	else:
 		_refresh()
+
+
+## 연습은 연출로 가르치므로 연출을 꺼 두었어도 보여 준다.
+func _is_playing_events() -> bool:
+	return m_is_animated or m_tutorial.is_active
 
 
 # ---- 입력
@@ -232,6 +294,8 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	var state: BattleState = m_battle.state
 	if m_board.timeline:  # 재생 중 클릭 = 건너뛰기
 		m_board.skip()
+	elif not m_tutorial.allows_cell(cell):
+		m_tutorial.skip_effect()
 	elif state.is_over():
 		return
 	elif m_debug_change != 0:
@@ -297,7 +361,7 @@ func _click_board(cell: Vector2i) -> void:
 func _on_roster_chosen(unit_id: int) -> void:
 	if m_board.timeline:
 		m_board.skip()
-	elif not m_battle.state.is_over():
+	elif not m_battle.state.is_over() and m_tutorial.allows_unit():
 		_select_unit(unit_id)
 		m_board.sounds.play_sound(&"select")
 	_refresh()
@@ -306,6 +370,9 @@ func _on_roster_chosen(unit_id: int) -> void:
 func _on_action_chosen(action_id: StringName) -> void:
 	if m_board.timeline:
 		m_board.skip()
+		return
+	if not m_tutorial.allows_weapon(action_id):
+		_refresh()
 		return
 	m_selection.hovered_action = &""
 	if m_selection.mode == action_id:
@@ -334,7 +401,8 @@ func _on_card_dropped(point: Vector2) -> void:
 	var card_id: StringName = m_selection.mode
 	var cell: Vector2i = m_board.cell_at(point)
 	var is_free: bool = CardRules.pick_count(state, card_id) == 0 and cell != BoardMarks.NO_CELL
-	if is_free or CardRules.targets(state, card_id, m_selection.picks).has(cell):
+	var is_target: bool = is_free or CardRules.targets(state, card_id, m_selection.picks).has(cell)
+	if is_target and m_tutorial.allows_cell(cell):
 		_pick_target(cell)
 	else:
 		_cancel()
@@ -355,13 +423,14 @@ func _end_turn() -> void:
 	if m_board.timeline:
 		m_board.skip()
 		return
-	if m_battle.state.is_over():
+	if m_battle.state.is_over() or not m_tutorial.allows_end_turn():
 		return
 	m_board.sounds.play_sound(&"end_turn")
 	_select_unit(-1)
 	m_selection.hovered_action = &""
 	var before: BattleState = m_battle.state.copy()
 	m_battle.end_turn()
+	m_tutorial.add_blocked_attack(m_battle.state.events)
 	m_action_bar.hand.discard_all()
 	_show_result(before, true)
 
@@ -416,9 +485,9 @@ func _edit_height(cell: Vector2i) -> void:
 # ---- 보기 설정
 
 func _update_view_buttons() -> void:
-	m_menu.update_view(m_board.rig.is_flat, m_board.is_showing_numbers, m_is_animated, m_side_panel.visible)
+	m_menu.update_view(m_board.rig.is_flat, m_board.is_showing_numbers, m_is_animated, m_side_panel.visible, m_tutorial.is_active)
 	m_turn_panel.update_view(m_board.rig.is_flat)
-	m_action_bar.hand.is_animated = m_is_animated
+	m_action_bar.hand.is_animated = _is_playing_events()
 
 
 func _toggle_numbers() -> void:

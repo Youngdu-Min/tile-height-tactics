@@ -25,10 +25,12 @@ func open(stage_name: String) -> void:
 	show()
 
 
-func update_view(is_flat: bool, are_numbers_on: bool, is_animated: bool, is_panel_open: bool) -> void:
+func update_view(is_flat: bool, are_numbers_on: bool, is_animated: bool, is_panel_open: bool, is_locked: bool) -> void:
 	%Flat.set_pressed_no_signal(is_flat)
 	%Numbers.set_pressed_no_signal(are_numbers_on)
-	%Numbers.disabled = is_flat
+	%Numbers.disabled = is_flat or is_locked
+	for button: Button in [%Flat, %Animation, %Panel]:
+		button.disabled = is_locked
 	%Animation.set_pressed_no_signal(is_animated)
 	%Panel.set_pressed_no_signal(is_panel_open)
 

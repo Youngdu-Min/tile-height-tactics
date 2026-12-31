@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://scenes/deck_dialog.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/turn_panel.tscn" id="16"]
 
+[ext_resource type="PackedScene" path="res://scenes/tutorial.tscn" id="17"]
+
 [node name="BattleScreen" type="Node"]
 script = ExtResource("1")
 
@@ -60,6 +62,10 @@ visible = false
 
 [node name="ActionBar" parent="Ui" instance=ExtResource("6")]
 unique_name_in_owner = true
+
+[node name="Tutorial" parent="Ui" instance=ExtResource("17")]
+unique_name_in_owner = true
+visible = false
 
 [node name="DeckDialog" parent="Ui" instance=ExtResource("15")]
 unique_name_in_owner = true

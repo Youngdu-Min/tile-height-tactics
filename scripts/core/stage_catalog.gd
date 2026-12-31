@@ -3,14 +3,24 @@ extends RefCounted
 ## data/stages.json 의 스테이지 정의. 맵·덱·적 배치는 그 파일만 고치면 된다.
 
 const PATH: String = "res://data/stages.json"
+## 연습. 번호가 밀리지 않도록 목록에 넣지 않는다.
+const TUTORIAL_PATH: String = "res://data/tutorial.json"
+const TUTORIAL_INDEX: int = -1
 
 static var s_stages: Array[Dictionary] = []
+static var s_tutorial: Dictionary = {}
 
 
 static func all() -> Array[Dictionary]:
 	if s_stages.is_empty():
 		s_stages.assign(JSON.parse_string(FileAccess.get_file_as_string(PATH)))
 	return s_stages
+
+
+static func tutorial() -> Dictionary:
+	if s_tutorial.is_empty():
+		s_tutorial = JSON.parse_string(FileAccess.get_file_as_string(TUTORIAL_PATH))
+	return s_tutorial
 
 
 static func win_condition(stage: Dictionary) -> String:

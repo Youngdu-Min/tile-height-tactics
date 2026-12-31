@@ -57,6 +57,13 @@ func update_weapons(state: BattleState, unit: BattleUnit, selection: BoardMarks.
 		_animate(is_open)
 
 
+func weapon_rect(action_id: StringName) -> Rect2:
+	for button: ActionButton in %Weapons.get_children():
+		if button.action_id == action_id:
+			return button.get_global_rect()
+	return get_global_rect()
+
+
 ## 도는 중에 다시 바뀌면 지금 크기에서 이어 간다. 접힌 칸은 버튼이 클릭을 받지 않아 누르면 유닛이 골라진다.
 func _animate(is_open: bool) -> void:
 	m_is_open = is_open

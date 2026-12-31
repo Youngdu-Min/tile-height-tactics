@@ -4,6 +4,8 @@ extends Node3D
 ## 자식 노드는 모두 Grid 아래에 있어 칸 좌표 (x, 높이, y) 를 그대로 쓴다.
 
 signal playback_finished
+## 재생에서 이벤트 하나가 시작됐다.
+signal event_played(event: BattleEvent)
 
 const LEVEL_HEIGHT: float = 0.45
 ## 높이 0 타일이 바닥 아래로 보이는 두께
@@ -36,6 +38,8 @@ var state: BattleState
 var marks: BoardMarks
 var timeline: BattleTimeline
 var is_showing_numbers: bool = false
+## 재생 속도. 재생이 끝나면 1로 돌아간다.
+var playback_speed: float = 1.0
 
 var m_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var m_numbers: Dictionary[Vector2i, Label3D] = {}
@@ -87,7 +91,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if timeline:
-		timeline.advance(delta)
+		timeline.advance(delta * playback_speed)
 		if timeline.is_finished:
 			skip()
 			return
@@ -144,6 +148,7 @@ func play(before: BattleState, events: Array[BattleEvent]) -> void:
 ## 재생을 끝낸다. 결과는 이미 정해져 있으므로 다음 refresh 가 그 상태를 그린다.
 func skip() -> void:
 	timeline = null
+	playback_speed = 1.0
 	m_projectile.hide()
 	playback_finished.emit()
 
@@ -184,6 +189,25 @@ func top_center(cell: Vector2i) -> Vector3:
 
 func unit_position(unit_id: int) -> Vector3:
 	return m_units[unit_id].position
+
+
+func turn_unit(unit_id: int, direction: Vector2i, is_instant: bool = false) -> void:
+	m_units[unit_id].face(direction, is_instant)
+
+
+func glow_unit(unit_id: int, amount: float) -> void:
+	if m_units.has(unit_id):
+		m_units[unit_id].glow_outline(amount)
+
+
+## 지형에 가려지지 않고 보이는 몸의 비율(0~1)
+func visible_ratio(unit_id: int) -> float:
+	const SAMPLES: int = 10
+	var seen: int = 0
+	for index: int in SAMPLES:
+		var point: Vector3 = unit_position(unit_id) + Vector3.UP * UNIT_HEIGHT * (index + 0.5) / SAMPLES
+		seen += int(_blockers_of(point).is_empty())
+	return float(seen) / SAMPLES
 
 
 func _place_tiles() -> void:
@@ -277,6 +301,7 @@ func _clear_ghosts() -> void:
 
 func _on_event_started(event: BattleEvent) -> void:
 	sounds.play_event(event, state)
+	event_played.emit(event)
 	for unit_id: int in m_units:
 		if unit_id != event.unit_id:
 			m_units[unit_id].rest()

@@ -8,9 +8,10 @@ var stage: Dictionary
 var is_debug_used: bool = false
 
 
-func _init(index: int) -> void:
+## definition 을 주면 목록의 스테이지 대신 그 정의로 시작한다.
+func _init(index: int, definition: Dictionary = {}) -> void:
 	stage_index = index
-	stage = StageCatalog.all()[index]
+	stage = StageCatalog.all()[index] if definition.is_empty() else definition
 	state = BattleState.new()
 	state.turn_limit = int(stage.turn_limit)
 	state.has_flood = stage.flood
@@ -31,6 +32,10 @@ func _init(index: int) -> void:
 		_add_unit(type, Vector2i(int(enemy[1]), int(enemy[2])), false, "AB"[counts[type] - 1] if is_repeated else "")
 	state.deck = Deck.from_counts(stage.deck, Balance.DECK_SEED + index)
 	EnemyBrain.plan_all(state)
+
+
+func is_tutorial() -> bool:
+	return stage_index == StageCatalog.TUTORIAL_INDEX
 
 
 ## 카드는 unit_id 를 -1로 넘긴다. 프리뷰도 복제본에 이 함수를 그대로 쓴다.

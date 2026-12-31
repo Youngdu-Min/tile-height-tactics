@@ -11,6 +11,8 @@ signal card_dragged(point: Vector2)
 ## 끌던 카드를 손패 밖에 놓은 위치
 signal card_dropped(point: Vector2)
 signal cancelled
+## 버린 카드가 버림 더미에 닿았다.
+signal card_landed
 
 const CARD_SCENE: PackedScene = preload("res://scenes/card_view.tscn")
 const STEP: float = 138.0
@@ -24,6 +26,7 @@ const HOVER_ZOOM: float = 1.55
 const NUDGES: Array[float] = [42.0, 24.0, 12.0, 6.0]
 const HELD_LIFT: float = 26.0
 const DRAG_DISTANCE: float = 8.0
+const ALLOWED_LIFT: float = 16.0
 const FOLLOW_SPEED: float = 18.0
 const FLY_SPEED: float = 11.0
 const PILE_SCALE: float = 0.12
@@ -47,6 +50,9 @@ var m_pressed: CardView
 var m_was_held: bool = false
 var m_is_dragging: bool = false
 var m_press_point: Vector2
+## 켜져 있으면 m_allowed 의 카드만 쓸 수 있고, 그 카드는 살짝 올라온다.
+var m_is_limited: bool = false
+var m_allowed: Array[StringName] = []
 
 @onready var m_terms: VBoxContainer = $Terms
 
@@ -70,6 +76,7 @@ func _process(delta: float) -> void:
 		if card.anchor.distance_to(discard_point) < 12.0:
 			m_leaving.erase(card)
 			card.queue_free()
+			card_landed.emit()
 	queue_redraw()
 
 
@@ -125,13 +132,29 @@ func index_at(point: Vector2) -> int:
 	return clampi(floori((point.x - _slot(0).x) / STEP + 0.5), 0, m_cards.size() - 1)
 
 
+func limit_cards(is_limited: bool, allowed: Array[StringName] = []) -> void:
+	m_is_limited = is_limited
+	m_allowed = allowed
+
+
+func is_discarding() -> bool:
+	return not m_leaving.is_empty()
+
+
+func card_of(card_id: StringName) -> CardView:
+	for card: CardView in m_cards:
+		if card.card_id == card_id:
+			return card
+	return null
+
+
 func update_state(state: BattleState, mode: StringName) -> void:
 	_sync_cards(state.deck.hand)
 	if m_held and m_held.card_id != mode:
 		m_held = null
 	m_needs_target = m_held and CardRules.pick_count(state, m_held.card_id) > 0
 	for card: CardView in m_cards:
-		card.update_state(CardRules.can_use(state, card.card_id), state.energy < Balance.CARD_COST[card.card_id], card == m_held)
+		card.update_state(CardRules.can_use(state, card.card_id) and _is_allowed(card), state.energy < Balance.CARD_COST[card.card_id], card == m_held)
 	_order_cards()
 
 
@@ -147,6 +170,10 @@ func clear() -> void:
 	for card: CardView in m_leaving:
 		card.queue_free()
 	m_leaving.clear()
+
+
+func _is_allowed(card: CardView) -> bool:
+	return not m_is_limited or m_allowed.has(card.card_id)
 
 
 ## 쓴 카드는 잡고 있던 것부터 빼고, 새 카드는 오른쪽에 붙인다.
@@ -211,6 +238,8 @@ func _place_card(index: int, card: CardView, weight: float) -> void:
 		target.y = size.y - HOVER_MARGIN
 	elif m_hover >= 0 and m_cards[m_hover] != m_held:
 		target.x += signf(index - m_hover) * NUDGES[mini(absi(index - m_hover), NUDGES.size()) - 1]
+	if m_is_limited and _is_allowed(card) and card != m_held and not is_raised:
+		target.y -= ALLOWED_LIFT
 	card.modulate.a = alpha
 	card.approach(target, angle, 1.0, weight)
 	if is_raised:

@@ -68,6 +68,10 @@ func set_zoom(zoom: float) -> void:
 	%Text.add_theme_font_size_override(&"normal_font_size", roundi(FONT_SIZE * zoom))
 
 
+func pulse_cost(delay: float) -> void:
+	Pulse.play(%Cost, 1.5, 2, delay)
+
+
 ## anchor 와 기울기를 목표로 weight 만큼 옮긴다. 1이면 바로 옮긴다.
 func approach(target: Vector2, angle: float, size_scale: float, weight: float) -> void:
 	anchor = anchor.lerp(target, weight)

@@ -6,6 +6,7 @@ const ADVENTURERS: String = "res://assets/models/kaykit_adventurers/"
 const SKELETONS: String = "res://assets/models/kaykit_skeletons/"
 const MODEL_SCALE: float = 0.44
 const TURN_TIME: float = 0.12
+const OUTLINE_ALPHA: float = 0.75
 const PLAYER_COLOR: Color = Color("49a0ff")
 const ENEMY_COLOR: Color = Color("ff4a3d")
 
@@ -26,6 +27,7 @@ var type: StringName
 var m_animation: AnimationPlayer
 var m_meshes: Array[MeshInstance3D] = []
 var m_tween: Tween
+var m_outline_color: Color
 ## 속박된 동안 몸을 감는 사슬. 처음 묶일 때 만든다.
 var m_chain: Node3D
 
@@ -120,6 +122,14 @@ func set_dimmed(is_dimmed: bool) -> void:
 			material.albedo_color = Color(0.5, 0.5, 0.55) if is_dimmed else Color.WHITE
 
 
+## 가려진 몸의 실루엣을 밝힌다(0~1).
+func glow_outline(amount: float) -> void:
+	for part: MeshInstance3D in m_meshes:
+		var material: StandardMaterial3D = part.get_surface_override_material(0) as StandardMaterial3D
+		if material and material.stencil_mode == BaseMaterial3D.STENCIL_MODE_XRAY:
+			material.stencil_color = Color(m_outline_color.lerp(Color.WHITE, amount * 0.7), lerpf(OUTLINE_ALPHA, 1.0, amount))
+
+
 ## 사슬은 바깥에서 조여들며 나타난다.
 func set_bound(is_bound: bool) -> void:
 	if not m_chain:
@@ -197,6 +207,7 @@ func _hold(model: Node3D, bone: String, item: String) -> void:
 
 ## 앞 지형에 가려진 부분은 진영 색 실루엣으로 비쳐 보인다.
 func _apply_outline(color: Color) -> void:
+	m_outline_color = color
 	for part: MeshInstance3D in m_meshes:
 		var material: StandardMaterial3D = part.mesh.surface_get_material(0).duplicate()
 		if part.owner == null or String(part.get_parent().name).begins_with("handslot"):
@@ -205,5 +216,5 @@ func _apply_outline(color: Color) -> void:
 			material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
 		else:
 			material.stencil_mode = BaseMaterial3D.STENCIL_MODE_XRAY
-			material.stencil_color = Color(color, 0.75)
+			material.stencil_color = Color(color, OUTLINE_ALPHA)
 		part.set_surface_override_material(0, material)

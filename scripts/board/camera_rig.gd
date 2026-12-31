@@ -2,6 +2,9 @@ class_name CameraRig
 extends Node3D
 ## 보드를 비추는 직교 카메라. 조명이 함께 돌아 어느 방향에서도 왼쪽 면이 오른쪽 면보다 밝다.
 
+## 회전이 끝났다.
+signal turned
+
 const ISO_PITCH: float = deg_to_rad(-36.0)
 const FLAT_PITCH: float = deg_to_rad(-90.0)
 const CAMERA_DISTANCE: float = 30.0
@@ -12,6 +15,7 @@ var margin_bottom: float = 0.0
 var margin_left: float = 0.0
 var margin_right: float = 0.0
 var is_flat: bool = false
+var rotate_time: float = Balance.TIME_ROTATE
 
 var m_turns: int = 0
 var m_tween: Tween
@@ -33,6 +37,23 @@ func rotate_view(direction: int) -> void:
 		return
 	m_turns += direction
 	_animate()
+
+
+## 처음 방향으로 되돌린다.
+func face_front() -> void:
+	if posmod(m_turns, 4) != 0:
+		m_turns = roundi(m_turns / 4.0) * 4
+		_animate()
+
+
+func is_turning() -> bool:
+	return m_tween and m_tween.is_running()
+
+
+## 방향은 그대로 두고 그만큼 기울여 보인다. 도는 중에는 무시한다.
+func sway(angle: float) -> void:
+	if not is_flat and not is_turning():
+		rotation.y = _target_yaw() + angle
 
 
 func set_flat(value: bool) -> void:
@@ -65,6 +86,7 @@ func _animate() -> void:
 	# 납작 뷰는 북쪽을 위로 둔다. 가장 가까운 방향으로 돌아간다.
 	var yaw: float = roundf(rotation.y / TAU) * TAU if is_flat else _target_yaw()
 	m_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	m_tween.tween_property(self, "rotation:y", yaw, Balance.TIME_ROTATE)
-	m_tween.tween_property(m_pivot, "rotation:x", FLAT_PITCH if is_flat else ISO_PITCH, Balance.TIME_ROTATE)
-	m_tween.tween_method(func(_progress: float) -> void: fit(), 0.0, 1.0, Balance.TIME_ROTATE)
+	m_tween.tween_property(self, "rotation:y", yaw, rotate_time)
+	m_tween.tween_property(m_pivot, "rotation:x", FLAT_PITCH if is_flat else ISO_PITCH, rotate_time)
+	m_tween.tween_method(func(_progress: float) -> void: fit(), 0.0, 1.0, rotate_time)
+	m_tween.finished.connect(turned.emit)

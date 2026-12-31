@@ -15,9 +15,14 @@ func _ready() -> void:
 func open(unlocked_count: int) -> void:
 	for child: Node in %Cards.get_children():
 		child.queue_free()
+	_add_card(StageCatalog.TUTORIAL_INDEX, StageCatalog.tutorial(), true, false)
 	for index: int in StageCatalog.all().size():
-		var card: StageCard = CARD_SCENE.instantiate()
-		%Cards.add_child(card)
-		card.setup(StageCatalog.all()[index], index < unlocked_count, index < unlocked_count - 1)
-		card.chosen.connect(func() -> void: stage_chosen.emit(index))
+		_add_card(index, StageCatalog.all()[index], index < unlocked_count, index < unlocked_count - 1)
 	show()
+
+
+func _add_card(index: int, stage: Dictionary, is_unlocked: bool, is_cleared: bool) -> void:
+	var card: StageCard = CARD_SCENE.instantiate()
+	%Cards.add_child(card)
+	card.setup(stage, is_unlocked, is_cleared)
+	card.chosen.connect(stage_chosen.emit.bind(index))

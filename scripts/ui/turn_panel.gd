@@ -23,6 +23,18 @@ func update_state(state: BattleState) -> void:
 	%FloodPips.set_counts(state.flood_level, Balance.FLOOD_MAX)
 
 
+## 시계가 커지며 숫자가 하나 줄어든다.
+func play_turn_change(state: BattleState) -> void:
+	%Turns.text = str(state.turn_limit - state.turn + 2)
+	Pulse.play(%Clock, 1.45, 1, 0.15, update_state.bind(state))
+
+
+## 왼쪽, 오른쪽 회전 버튼의 밝기(0~1)
+func glow_rotate(amounts: Vector2) -> void:
+	%RotateLeft.modulate = Color.WHITE.lerp(Color(2.4, 2.0, 0.8), amounts.x)
+	%RotateRight.modulate = Color.WHITE.lerp(Color(2.4, 2.0, 0.8), amounts.y)
+
+
 func update_view(is_flat: bool) -> void:
 	%RotateLeft.disabled = is_flat
 	%RotateRight.disabled = is_flat
