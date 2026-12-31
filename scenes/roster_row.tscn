@@ -48,7 +48,7 @@ ambient_light_color = Color(0.9, 0.93, 1, 1)
 ambient_light_energy = 0.55
 
 [node name="RosterRow" type="Button"]
-custom_minimum_size = Vector2(171, 56)
+custom_minimum_size = Vector2(149, 56)
 size_flags_horizontal = 0
 clip_contents = true
 focus_mode = 0
@@ -91,14 +91,15 @@ mouse_filter = 2
 expand_mode = 1
 
 [node name="Column" type="VBoxContainer" parent="Row"]
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Title" type="HBoxContainer" parent="Row/Column"]
+unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Row/Column/Title"]
 unique_name_in_owner = true
@@ -115,14 +116,18 @@ texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Slot" type="Control" parent="Row/Column/Title"]
+unique_name_in_owner = true
+mouse_filter = 2
+
 [node name="Hp" type="Control" parent="Row/Column"]
 unique_name_in_owner = true
 mouse_filter = 2
 script = ExtResource("2")
-pip_size = Vector2(7, 9)
+pip_size = Vector2(8, 9)
 color = Color(0.286, 0.627, 1, 1)
 
-[node name="Weapons" type="HBoxContainer" parent="Row"]
+[node name="Weapons" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 0

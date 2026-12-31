@@ -1,6 +1,6 @@
 class_name RosterRow
 extends Button
-## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동, 체력, 무기. 고르면 통째로 커지며 공격 아이콘이 무기 버튼이 된다.
+## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동과 공격, 체력. 고르면 통째로 커지며 공격 아이콘이 체력 오른쪽의 무기 버튼이 된다.
 
 signal action_chosen(action_id: StringName)
 ## 무기 버튼. 빈 이름이면 아무 버튼에도 올라가 있지 않다.
@@ -9,9 +9,13 @@ signal action_hovered(action_id: StringName)
 const BUTTON_SCENE: PackedScene = preload("res://scenes/action_button.tscn")
 const HEIGHT: float = 56.0
 const OPEN_HEIGHT: float = 80.0
-const WIDTH: float = 171.0
-const PADDING: float = 8.0
-const ICON_SIZE: float = 22.0
+## 칸 가장자리와 내용 사이
+const MARGIN: float = 4.0
+## 초상화와 체력, 체력과 무기 버튼 사이
+const GAP: float = 8.0
+const ICON_SIZE: float = 18.0
+## 접힌 칸에서 이동 아이콘과 공격 아이콘 사이
+const ICON_GAP: float = 4.0
 const BUTTON_SIZE: float = 48.0
 const BUTTON_GAP: float = 6.0
 const BUTTON_STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
@@ -79,11 +83,26 @@ func _animate(is_open: bool) -> void:
 func _resize(openness: float) -> void:
 	m_openness = openness
 	var height: float = lerpf(HEIGHT, OPEN_HEIGHT, openness)
-	%Portrait.custom_minimum_size = Vector2.ONE * (height - PADDING)
+	%Portrait.custom_minimum_size = Vector2.ONE * (height - MARGIN * 2.0)
 	%Name.add_theme_font_size_override(&"font_size", roundi(lerpf(13.0, 16.0, openness)))
-	%Hp.resize_pips(Vector2(7.0, 9.0).lerp(Vector2(9.0, 12.0), openness))
+	%Hp.resize_pips(Vector2(8.0, 9.0).lerp(Vector2(9.0, 12.0), openness))
+	%Slot.custom_minimum_size.x = (ICON_SIZE + ICON_GAP) * (1.0 - openness)
 	_resize_weapons(openness)
-	custom_minimum_size = Vector2(maxf(WIDTH, $Row.get_combined_minimum_size().x + PADDING), height)
+	_place_weapons(openness, height)
+	custom_minimum_size = Vector2(%Weapons.position.x + %Weapons.size.x + MARGIN, height)
+
+
+## 이름 줄 끝에서 체력 오른쪽으로 먼저 비켜난 뒤 내려온다. 곧장 가면 체력 칸을 덮는다.
+func _place_weapons(openness: float, height: float) -> void:
+	var title_height: float = %Title.get_combined_minimum_size().y
+	var text_height: float = $Row/Column.get_combined_minimum_size().y
+	var title_center: float = floorf((height - text_height) / 2.0) + title_height / 2.0
+	var hp_end: float = MARGIN + %Portrait.custom_minimum_size.x + GAP + %Hp.custom_minimum_size.x
+	var aside: float = clampf(openness * 2.0, 0.0, 1.0)
+	var down: float = clampf(openness * 2.0 - 1.0, 0.0, 1.0)
+	var bottom: float = lerpf(title_center + ICON_SIZE / 2.0, height - MARGIN, down)
+	%Weapons.size = %Weapons.get_combined_minimum_size()
+	%Weapons.position = Vector2(lerpf(hp_end - ICON_SIZE, hp_end + GAP, aside), bottom - %Weapons.size.y)
 
 
 ## 접힌 칸에서는 첫 버튼이 틀 없는 공격 아이콘이고, 나머지 버튼은 너비가 없다.
