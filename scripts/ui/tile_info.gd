@@ -14,4 +14,13 @@ func show_cell(state: BattleState, cell: Vector2i) -> void:
 	%Kind.text = "물" if is_water else "지면"
 	var flood_turn: int = state.flood_turn(cell)
 	%FloodPanel.visible = flood_turn > 0
-	%Flood.text = "%d턴 끝에 잠김" % flood_turn
+	%Flood.text = _flood_text(flood_turn - state.turn)
+
+
+func _flood_text(turns_left: int) -> String:
+	match turns_left:
+		0:
+			return "이번 턴 끝에 잠김"
+		1:
+			return "다음 턴 끝에 잠김"
+	return "%d턴 뒤 잠김" % turns_left

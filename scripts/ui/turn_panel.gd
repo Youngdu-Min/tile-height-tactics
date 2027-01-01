@@ -1,6 +1,6 @@
 class_name TurnPanel
 extends Control
-## 오른쪽 위: 회전, 도움말, 메뉴 버튼과 그 밑의 몇 번째 턴(시계), 홍수 수위
+## 오른쪽 위: 회전, 도움말, 메뉴 버튼과 그 밑의 홍수 수위
 
 signal rotate_requested(direction: int)
 signal help_requested
@@ -15,17 +15,9 @@ func _ready() -> void:
 
 
 func update_state(state: BattleState) -> void:
-	%Turns.text = str(state.turn)
-	%Clock.tooltip_text = "%d번째 턴" % state.turn
 	%Flood.visible = state.has_flood
 	%Flood.tooltip_text = "수위 %d/%d" % [state.flood_level, Balance.FLOOD_MAX]
 	%FloodPips.set_counts(state.flood_level, Balance.FLOOD_MAX)
-
-
-## 시계가 커지며 숫자가 하나 오른다.
-func play_turn_change(state: BattleState) -> void:
-	%Turns.text = str(state.turn - 1)
-	Pulse.play(%Clock, 1.45, 1, 0.15, update_state.bind(state))
 
 
 ## 왼쪽, 오른쪽 회전 버튼의 밝기(0~1)

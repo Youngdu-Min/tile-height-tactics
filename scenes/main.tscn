@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_card.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/tile_info.tscn" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/unit_roster.gd" id="13"]
-[ext_resource type="PackedScene" path="res://scenes/aims_panel.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/undo_button.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://scenes/deck_dialog.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/turn_panel.tscn" id="16"]
 
@@ -42,8 +42,9 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("13")
 
-[node name="AimsPanel" parent="Ui" instance=ExtResource("14")]
+[node name="UndoButton" parent="Ui" instance=ExtResource("14")]
 unique_name_in_owner = true
+visible = false
 
 [node name="TurnPanel" parent="Ui" instance=ExtResource("16")]
 unique_name_in_owner = true

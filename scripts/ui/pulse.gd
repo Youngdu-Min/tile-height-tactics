@@ -7,18 +7,16 @@ const TIME_DOWN: float = 0.26
 const BRIGHT: Color = Color(1.6, 1.6, 1.6)
 
 
-## 이미 뛰는 중이면 처음부터 다시 한다. on_peak 는 처음 가장 커진 순간에 불린다.
-static func play(control: Control, zoom: float = 1.35, count: int = 1, delay: float = 0.0, on_peak: Callable = Callable()) -> void:
+## 이미 뛰는 중이면 처음부터 다시 한다.
+static func play(control: Control, zoom: float = 1.35, count: int = 1, delay: float = 0.0) -> void:
 	stop(control)
 	control.pivot_offset = control.size / 2.0
 	var tween: Tween = control.create_tween().set_trans(Tween.TRANS_QUAD)
 	control.set_meta(&"pulse", tween)
 	tween.tween_interval(delay)
-	for index: int in count:
+	for _index: int in count:
 		tween.tween_property(control, "scale", Vector2.ONE * zoom, TIME_UP).set_ease(Tween.EASE_OUT)
 		tween.parallel().tween_property(control, "modulate", BRIGHT, TIME_UP)
-		if index == 0 and on_peak.is_valid():
-			tween.tween_callback(on_peak)
 		tween.tween_property(control, "scale", Vector2.ONE, TIME_DOWN).set_ease(Tween.EASE_IN)
 		tween.parallel().tween_property(control, "modulate", Color.WHITE, TIME_DOWN)
 

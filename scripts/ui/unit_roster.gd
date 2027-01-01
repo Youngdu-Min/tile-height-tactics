@@ -52,3 +52,8 @@ func press_weapon(index: int) -> void:
 
 func button_of(unit_id: int, action_id: StringName) -> ActionButton:
 	return m_rows[unit_id].button_of(action_id)
+
+
+## 그 유닛의 칸. 없으면 null
+func row_of(unit_id: int) -> RosterRow:
+	return m_rows.get(unit_id)

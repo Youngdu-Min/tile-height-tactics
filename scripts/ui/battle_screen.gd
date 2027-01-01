@@ -5,7 +5,7 @@ extends Node
 const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
 ## 왼쪽 아군 목록에서 가장 넓게 펼친 칸(포박병)의 오른쪽 끝에 여백을 더한 값
-const ROSTER_WIDTH: float = 311.0
+const ROSTER_WIDTH: float = 357.0
 const PILE_STAGE_INDEX: int = 2
 
 var m_battle: Battle
@@ -24,7 +24,7 @@ var m_is_discard_nudged: bool = false
 @onready var m_action_bar: ActionBar = %ActionBar
 @onready var m_side_panel: SidePanel = %SidePanel
 @onready var m_roster: UnitRoster = %Roster
-@onready var m_aims: AimsPanel = %AimsPanel
+@onready var m_undo_button: UndoButton = %UndoButton
 @onready var m_turn_panel: TurnPanel = %TurnPanel
 @onready var m_enemy_card: EnemyCard = %EnemyCard
 @onready var m_tile_info: TileInfo = %TileInfo
@@ -60,6 +60,7 @@ func _ready() -> void:
 	m_action_bar.deck_requested.connect(_open_deck)
 	m_action_bar.discard_requested.connect(_open_discards)
 	m_action_bar.turn_ended.connect(_end_turn)
+	m_undo_button.pressed.connect(_undo_move)
 	m_turn_panel.rotate_requested.connect(m_board.rig.rotate_view)
 	m_turn_panel.help_requested.connect(_open_help)
 	m_turn_panel.menu_requested.connect(_open_menu)
@@ -156,7 +157,6 @@ func _start_stage(index: int) -> void:
 	m_stage_select.hide()
 	m_result.hide()
 	m_menu.hide()
-	m_aims.visible = not is_tutorial
 	if is_tutorial:
 		m_intro.hide()
 		if m_side_panel.visible:
@@ -230,7 +230,7 @@ func _refresh() -> void:
 		m_selection.enemy_id = -1
 	m_roster.update_state(state, m_selection)
 	m_roster.blink_weapons(m_selection.unit_id, _waiting_weapons())
-	m_aims.update_state(m_battle)
+	_update_undo_button()
 	m_turn_panel.update_state(state)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
 	if not m_tutorial.is_holding_hand():
@@ -248,6 +248,11 @@ func _refresh() -> void:
 		m_result.open(m_battle)
 		m_board.sounds.play_sound(&"win" if state.is_won else &"lose")
 	_nudge_piles()
+
+
+func _update_undo_button() -> void:
+	m_undo_button.show_beside(m_roster.row_of(m_battle.last_moved_id()))
+	m_undo_button.disabled = m_board.timeline != null
 
 
 ## 덱이 손패보다 커지는 첫 스테이지에서 눌러 볼 수 있는 더미를 알려 준다.
@@ -278,6 +283,7 @@ func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
 		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
 			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
+		_update_undo_button()
 	else:
 		_refresh()
 
@@ -458,18 +464,6 @@ func _undo_move() -> void:
 	if m_board.timeline or not m_battle.can_undo_move():
 		return
 	_select_unit(m_battle.undo_move())
-	_show_undone()
-
-
-func _undo_turn() -> void:
-	if m_board.timeline or not m_battle.can_undo_turn():
-		return
-	m_battle.undo_turn()
-	_select_unit(-1)
-	_show_undone()
-
-
-func _show_undone() -> void:
 	m_selection.hovered_action = &""
 	m_board.sounds.play_sound(&"select")
 	_refresh()
@@ -532,7 +526,7 @@ func _edit_height(cell: Vector2i) -> void:
 	row[cell.x] = clampi(int(row[cell.x]) + state.height(cell) - old_height, 0, Balance.MAX_HEIGHT)
 	state.is_debug_editing = false
 	state.drown_units()
-	m_battle.mark_turn_start()
+	m_battle.forget_moves()
 	m_battle.finish_if_cleared()
 	_refresh()
 

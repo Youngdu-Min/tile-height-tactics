@@ -256,13 +256,10 @@ func _begin(step: Step) -> void:
 	match step:
 		Step.ROTATE:
 			m_board.rig.face_front()
-		Step.STRIKE:
-			m_turn_panel.play_turn_change(m_battle.state)
 		Step.RAISE:
 			m_action_bar.pulse_cost(&"raise", 0.2)
 		Step.DROP:
 			m_checkpoint = m_battle.state.copy()
-			m_turn_panel.play_turn_change(m_battle.state)
 			m_action_bar.pulse_cost(&"bucket", 0.7)
 
 
