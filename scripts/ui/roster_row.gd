@@ -1,43 +1,29 @@
 class_name RosterRow
 extends Button
-## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동과 공격, 체력. 고르면 통째로 커지며 공격 아이콘이 체력 오른쪽의 무기 버튼이 된다.
+## 아군 한 명: 초상화, 이름, 이번 턴에 남은 이동과 공격, 체력. 고르면 통째로 커진다.
 
-signal action_chosen(action_id: StringName)
-## 무기 버튼. 빈 이름이면 아무 버튼에도 올라가 있지 않다.
-signal action_hovered(action_id: StringName)
-
-const BUTTON_SCENE: PackedScene = preload("res://scenes/action_button.tscn")
 const HEIGHT: float = 56.0
 const OPEN_HEIGHT: float = 80.0
-## 칸 가장자리와 내용 사이
+## 칸 가장자리와 내용 사이. 커진 칸의 오른쪽은 GAP 만큼 띄운다.
 const MARGIN: float = 4.0
-## 초상화와 체력, 체력과 무기 버튼 사이
+## 초상화와 체력 사이
 const GAP: float = 8.0
-const ICON_SIZE: float = 18.0
-## 접힌 칸에서 이동 아이콘과 공격 아이콘 사이
-const ICON_GAP: float = 4.0
-const BUTTON_SIZE: float = 48.0
-const BUTTON_GAP: float = 6.0
-const BUTTON_STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 const OPEN_TIME: float = 0.18
 const USED: Color = Color(1.0, 1.0, 1.0, 0.2)
 const DONE: Color = Color(0.5, 0.5, 0.55)
 const DEAD: Color = Color(0.22, 0.2, 0.22)
 
 var m_is_open: bool = false
-## 펼친 정도(0~1)
+## 커진 정도(0~1)
 var m_openness: float = 0.0
 var m_tween: Tween
-## 이 칸의 무기 버튼만 쓰는 스타일. 키는 테마의 원본이다.
-var m_styles: Dictionary[StyleBoxFlat, StyleBoxFlat] = {}
 
 
 func setup(unit: BattleUnit) -> void:
 	%Name.text = unit.display_name
 	%Stage.add_child(UnitView.create_portrait(unit.type))
 	%Portrait.texture = %Stage.get_texture()
-	for weapon: StringName in WeaponRules.OF[unit.type]:
-		_add_weapon(weapon)
+	%Attack.texture = Icons.TEXTURES[WeaponRules.OF[unit.type][0]]
 	%Hp.set_counts(unit.hp, unit.max_hp)
 	_resize(0.0)
 
@@ -47,27 +33,19 @@ func update_state(state: BattleState, unit: BattleUnit) -> void:
 	var can_attack: bool = WeaponRules.can_use(state, unit)
 	disabled = unit.is_dead
 	%Move.modulate = Color.WHITE if can_move else USED
+	%Attack.modulate = Color.WHITE if can_attack else USED
 	%Hp.set_counts(0 if unit.is_dead else unit.hp, unit.max_hp)
 	%Portrait.modulate = DEAD if unit.is_dead else (Color.WHITE if can_move or can_attack else DONE)
 
 
-## 펼침과 무기 버튼의 상태
-func update_weapons(state: BattleState, unit: BattleUnit, selection: BoardMarks.Selection) -> void:
-	var is_open: bool = unit.id == selection.unit_id and not unit.is_dead
+## 도는 중에 다시 바뀌면 지금 크기에서 이어 간다.
+func set_open(is_open: bool) -> void:
 	set_pressed_no_signal(is_open)
-	for button: ActionButton in %Weapons.get_children():
-		button.setup(button.action_id, WeaponRules.can_use(state, unit), is_open and selection.mode == button.action_id)
-	if is_open != m_is_open:
-		_animate(is_open)
-
-
-## 도는 중에 다시 바뀌면 지금 크기에서 이어 간다. 접힌 칸은 버튼이 클릭을 받지 않아 누르면 유닛이 골라진다.
-func _animate(is_open: bool) -> void:
+	if is_open == m_is_open:
+		return
 	m_is_open = is_open
 	if m_tween:
 		m_tween.kill()
-	for button: ActionButton in %Weapons.get_children():
-		button.mouse_filter = Control.MOUSE_FILTER_STOP if is_open else Control.MOUSE_FILTER_IGNORE
 	m_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	m_tween.tween_method(_resize, m_openness, 1.0 if is_open else 0.0, OPEN_TIME)
 
@@ -79,51 +57,5 @@ func _resize(openness: float) -> void:
 	%Portrait.custom_minimum_size = Vector2.ONE * (height - MARGIN * 2.0)
 	%Name.add_theme_font_size_override(&"font_size", roundi(lerpf(13.0, 16.0, openness)))
 	%Hp.resize_pips(Vector2(8.0, 9.0).lerp(Vector2(9.0, 12.0), openness))
-	%Slot.custom_minimum_size.x = (ICON_SIZE + ICON_GAP) * (1.0 - openness)
-	_resize_weapons(openness)
-	_place_weapons(openness, height)
-	custom_minimum_size = Vector2(%Weapons.position.x + %Weapons.size.x + MARGIN, height)
-
-
-## 이름 줄 끝에서 체력 오른쪽으로 먼저 비켜난 뒤 내려온다. 곧장 가면 체력 칸을 덮는다.
-func _place_weapons(openness: float, height: float) -> void:
-	var title_height: float = %Title.get_combined_minimum_size().y
-	var text_height: float = $Row/Column.get_combined_minimum_size().y
-	var title_center: float = floorf((height - text_height) / 2.0) + title_height / 2.0
 	var hp_end: float = MARGIN + %Portrait.custom_minimum_size.x + GAP + %Hp.custom_minimum_size.x
-	var aside: float = clampf(openness * 2.0, 0.0, 1.0)
-	var down: float = clampf(openness * 2.0 - 1.0, 0.0, 1.0)
-	var bottom: float = lerpf(title_center + ICON_SIZE / 2.0, height - MARGIN, down)
-	%Weapons.size = %Weapons.get_combined_minimum_size()
-	%Weapons.position = Vector2(lerpf(hp_end - ICON_SIZE, hp_end + GAP, aside), bottom - %Weapons.size.y)
-
-
-## 접힌 칸에서는 첫 버튼이 틀 없는 공격 아이콘이고, 나머지 버튼은 너비가 없다.
-func _resize_weapons(openness: float) -> void:
-	for source: StyleBoxFlat in m_styles:
-		var style: StyleBoxFlat = m_styles[source]
-		style.bg_color.a = source.bg_color.a * openness
-		style.border_color.a = source.border_color.a * openness
-		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			style.set_content_margin(side, source.get_content_margin(side) * openness)
-	%Weapons.add_theme_constant_override(&"separation", roundi(BUTTON_GAP * openness))
-	var button_size: float = lerpf(ICON_SIZE, BUTTON_SIZE, openness)
-	for button: ActionButton in %Weapons.get_children():
-		var is_first: bool = button.get_index() == 0
-		button.custom_minimum_size = Vector2(button_size if is_first else BUTTON_SIZE * openness, button_size)
-		button.modulate.a = 1.0 if is_first else openness
-
-
-func _add_weapon(action_id: StringName) -> void:
-	var button: ActionButton = BUTTON_SCENE.instantiate()
-	%Weapons.add_child(button)
-	button.setup(action_id, false, false)
-	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for style_name: StringName in BUTTON_STYLES:
-		var source: StyleBoxFlat = button.get_theme_stylebox(style_name) as StyleBoxFlat
-		if not m_styles.has(source):
-			m_styles[source] = source.duplicate()
-		button.add_theme_stylebox_override(style_name, m_styles[source])
-	button.pressed.connect(action_chosen.emit.bind(action_id))
-	button.mouse_entered.connect(func() -> void: action_hovered.emit(&"" if button.disabled else action_id))
-	button.mouse_exited.connect(action_hovered.emit.bind(&""))
+	custom_minimum_size = Vector2(hp_end + lerpf(MARGIN, GAP, openness), height)

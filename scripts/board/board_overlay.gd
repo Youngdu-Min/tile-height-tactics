@@ -13,8 +13,6 @@ const PUSH: Color = Color("9ad8ff")
 const NEW_HEIGHT: Color = Color(1.0, 0.9, 0.47)
 
 var board: BoardView
-## 고른 아군을 다시 누르면 잡힐 행동. 그 아군에 마우스를 올리면 아이콘으로 보인다.
-var next_action: StringName
 
 var m_hover: Vector2i = BoardMarks.NO_CELL
 ## 공유 깜빡임 위상 0~1
@@ -51,8 +49,6 @@ func _draw() -> void:
 		_draw_marks(board.marks)
 	for unit: BattleUnit in _units_in_draw_order():
 		_draw_unit(unit)
-	if not board.timeline and next_action != &"" and board.marks.selected_id >= 0:
-		_draw_next_action(board.state.units[board.marks.selected_id])
 
 
 ## 겹치면 뒤에 그린 것이 위에 보인다: 나머지 → 피해 볼 유닛 → 고른 유닛 → 마우스를 올린 유닛
@@ -168,18 +164,6 @@ func _draw_unit(unit: BattleUnit) -> void:
 	if board.state.is_bound(unit) or will_be_bound:
 		var badge: Vector2 = anchor + Vector2(20.0, -20.0) if is_flat else origin + Vector2(width / 2.0, -16.0)
 		Glyphs.bind(self, badge, 11.0, 1.0 if board.state.is_bound(unit) else 0.3 + 0.7 * m_blink)
-
-
-## 체력 칸의 오른쪽 끝에 붙인다.
-func _draw_next_action(unit: BattleUnit) -> void:
-	if unit.cell != m_hover:
-		return
-	var is_flat: bool = board.rig.is_flat
-	var anchor: Vector2 = board.to_screen(board.unit_position(unit.id) + Vector3.UP * (0.0 if is_flat else 1.08))
-	var center: Vector2 = anchor + Vector2(unit.max_hp * 4.0 + 17.0, 23.0 if is_flat else -7.0)
-	draw_circle(center, 14.0, BACKING, true, -1.0, true)
-	draw_circle(center, 14.0, UnitView.PLAYER_COLOR, false, 2.0, true)
-	draw_texture_rect(Icons.TEXTURES[next_action], Rect2(center - Vector2.ONE * 10.0, Vector2.ONE * 20.0), false)
 
 
 ## 납작 뷰의 유닛: 진영 색 원 위에 종류 도형

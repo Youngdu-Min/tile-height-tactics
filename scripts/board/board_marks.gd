@@ -60,11 +60,13 @@ func _build_preview(state: BattleState, selection: Selection) -> void:
 	var action: StringName = selection.mode
 	var hover: Vector2i = selection.hover
 	var unit: BattleUnit = state.units[selection.unit_id] if selection.unit_id >= 0 else null
-	if action == &"" or action == &"move":
+	var hovered: StringName = selection.hovered_action
+	# 무기를 잡은 채 다른 무기 버튼에 올리면 그 무기의 범위를 보여 준다.
+	if hovered != &"" and (action == &"" or action == &"move" or not CardRules.ALL.has(hovered)):
+		action = hovered
+		hover = NO_CELL
+	elif action == &"move":
 		action = &""
-		if selection.hovered_action != &"":
-			action = selection.hovered_action
-			hover = NO_CELL
 	if CardRules.ALL.has(action):
 		if CardRules.can_use(state, action):
 			preview = ActionPreview.for_card(state, action, selection.picks, hover)
