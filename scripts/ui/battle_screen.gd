@@ -114,6 +114,8 @@ func _input(event: InputEvent) -> void:
 			m_roster.press_weapon(0)
 		KEY_2, KEY_KP_2:
 			m_roster.press_weapon(1)
+		KEY_Z:
+			_undo_move()
 		KEY_TAB:
 			_toggle_numbers()
 		KEY_SPACE:
@@ -227,6 +229,7 @@ func _refresh() -> void:
 	if m_selection.enemy_id >= 0 and state.units[m_selection.enemy_id].is_dead:
 		m_selection.enemy_id = -1
 	m_roster.update_state(state, m_selection)
+	m_roster.blink_weapons(m_selection.unit_id, _waiting_weapons())
 	m_aims.update_state(m_battle)
 	m_turn_panel.update_state(state)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
@@ -271,6 +274,7 @@ func _refresh_board() -> void:
 func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
 	if _is_playing_events() and not m_battle.state.events.is_empty():
 		m_roster.update_weapons(m_battle.state, m_selection)
+		m_roster.blink_weapons(-1, [])
 		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
 			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
@@ -359,13 +363,9 @@ func _click_board(cell: Vector2i) -> void:
 	_refresh()
 
 
-## 고른 아군을 다시 누르면 다음 행동을 잡는다.
+## 무기를 잡은 채 그 아군을 누르면 무기를 내려놓는다.
 func _click_unit(unit: BattleUnit) -> void:
-	var next: StringName = _next_mode()
-	if unit.id != m_selection.unit_id or CardRules.ALL.has(m_selection.mode):
-		_select_unit(unit.id)
-	elif next != &"":
-		m_selection.mode = next
+	_select_unit(unit.id)
 	m_board.sounds.play_sound(&"select")
 	_refresh()
 
@@ -388,10 +388,7 @@ func _on_action_chosen(action_id: StringName) -> void:
 		return
 	m_selection.hovered_action = &""
 	if m_selection.mode == action_id:
-		if action_id == _default_mode():  # 이동한 뒤 저절로 잡힌 무기는 놓지 않는다. 놓으면 아군 선택까지 풀린다
-			_refresh()
-		else:
-			_cancel()
+		_cancel()
 		return
 	m_selection.picks = []
 	m_selection.mode = action_id
@@ -425,8 +422,7 @@ func _on_card_dropped(point: Vector2) -> void:
 
 func _perform(unit_id: int, action_id: StringName, picks: Array[Vector2i]) -> void:
 	var before: BattleState = m_battle.state.copy()
-	Battle.perform(m_battle.state, unit_id, action_id, picks)
-	m_battle.finish_if_cleared()
+	m_battle.act(unit_id, action_id, picks)
 	if m_battle.state.is_over():
 		_select_unit(-1)
 	else:
@@ -457,6 +453,28 @@ func _resolve_turn() -> void:
 	_show_result(before, true)
 
 
+## 이동을 취소한 아군을 고른 채로 둔다.
+func _undo_move() -> void:
+	if m_board.timeline or not m_battle.can_undo_move():
+		return
+	_select_unit(m_battle.undo_move())
+	_show_undone()
+
+
+func _undo_turn() -> void:
+	if m_board.timeline or not m_battle.can_undo_turn():
+		return
+	m_battle.undo_turn()
+	_select_unit(-1)
+	_show_undone()
+
+
+func _show_undone() -> void:
+	m_selection.hovered_action = &""
+	m_board.sounds.play_sound(&"select")
+	_refresh()
+
+
 ## 적은 정보만 띄운다. -1이면 선택을 푼다.
 func _select_unit(unit_id: int) -> void:
 	var is_player: bool = unit_id >= 0 and m_battle.state.units[unit_id].is_player
@@ -470,31 +488,28 @@ func _reset_mode() -> void:
 	m_selection.picks = []
 
 
-## 고른 아군은 이동, 이동을 마쳤으면 무기를 바로 잡는다.
+## 이동할 수 있으면 이동. 무기는 버튼이나 숫자 키로만 잡는다.
 func _default_mode() -> StringName:
 	if m_selection.unit_id < 0:
 		return &""
 	var unit: BattleUnit = m_battle.state.units[m_selection.unit_id]
 	if Movement.can_move(m_battle.state, unit):
 		return &"move"
-	return WeaponRules.OF[unit.type][0] if WeaponRules.can_use(m_battle.state, unit) else &""
+	return &""
 
 
-## 고른 아군을 다시 누르면 잡힐 행동. 이동 → 무기들 → 이동으로 돈다. 바뀔 것이 없거나 카드를 잡았으면 빈 이름
-func _next_mode() -> StringName:
-	if m_selection.unit_id < 0:
-		return &""
+## 이동을 마친 아군이 아직 잡지 않은 무기. 버튼이 깜박여 공격이 남았다고 알린다. 연습에서는 이동이 막혀 있으므로 이동할 수 있어도 알린다.
+func _waiting_weapons() -> Array[StringName]:
+	var weapons: Array[StringName] = []
+	if m_selection.unit_id < 0 or m_selection.mode not in [&"", &"move"]:
+		return weapons
 	var unit: BattleUnit = m_battle.state.units[m_selection.unit_id]
-	var modes: Array[StringName] = []
-	if Movement.can_move(m_battle.state, unit):
-		modes.append(&"move")
-	if WeaponRules.can_use(m_battle.state, unit):
-		modes.append_array(WeaponRules.OF[unit.type])
-	var index: int = modes.find(m_selection.mode)
-	if index < 0 or modes.size() < 2:
-		return &""
-	var next: StringName = modes[(index + 1) % modes.size()]
-	return next if next == &"move" or m_tutorial.allows_weapon(next) else &""
+	if not WeaponRules.can_use(m_battle.state, unit) or (Movement.can_move(m_battle.state, unit) and not m_tutorial.is_active):
+		return weapons
+	for weapon: StringName in WeaponRules.OF[unit.type]:
+		if m_tutorial.allows_weapon(weapon):
+			weapons.append(weapon)
+	return weapons
 
 
 ## 잡은 무기·카드를 내려놓는다. 내려놓을 게 없으면 선택을 푼다.
@@ -517,6 +532,7 @@ func _edit_height(cell: Vector2i) -> void:
 	row[cell.x] = clampi(int(row[cell.x]) + state.height(cell) - old_height, 0, Balance.MAX_HEIGHT)
 	state.is_debug_editing = false
 	state.drown_units()
+	m_battle.mark_turn_start()
 	m_battle.finish_if_cleared()
 	_refresh()
 

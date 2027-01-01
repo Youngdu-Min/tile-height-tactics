@@ -1,11 +1,20 @@
 class_name Battle
 extends RefCounted
-## 전투 하나의 진행: 시작 배치, 행동 실행, 턴 종료, 계측.
+## 전투 하나의 진행: 시작 배치, 행동 실행, 턴 종료, 되돌리기, 계측.
 
 var state: BattleState
 var stage_index: int = 0
 var stage: Dictionary
 var is_debug_used: bool = false
+## 턴 되돌리기를 이미 썼는지. 전투당 한 번이다.
+var is_turn_undone: bool = false
+
+var m_turn_start: BattleState
+## 아직 취소할 수 있는 이동마다, 움직인 유닛과 그 직전 상태
+var m_moved_ids: Array[int] = []
+var m_move_starts: Array[BattleState] = []
+## 이번 턴에 무기나 카드를 썼는지
+var m_has_acted: bool = false
 
 
 ## definition 을 주면 목록의 스테이지 대신 그 정의로 시작한다.
@@ -31,6 +40,7 @@ func _init(index: int, definition: Dictionary = {}) -> void:
 		_add_unit(type, Vector2i(int(enemy[1]), int(enemy[2])), false, "AB"[counts[type] - 1] if is_repeated else "", enemy.size() > 3 and enemy[3] == StageCatalog.ELITE)
 	state.deck = Deck.from_counts(stage.deck, Balance.DECK_SEED + index)
 	EnemyBrain.plan_all(state)
+	mark_turn_start()
 
 
 func is_tutorial() -> bool:
@@ -64,7 +74,17 @@ static func perform(target_state: BattleState, unit_id: int, action_id: StringNa
 	target_state.add_log(action_name)
 
 
+## 무기나 카드를 쓴다. 그 앞의 이동은 모두 확정된다.
+func act(unit_id: int, action_id: StringName, picks: Array[Vector2i]) -> void:
+	m_has_acted = true
+	_forget_moves()
+	perform(state, unit_id, action_id, picks)
+	finish_if_cleared()
+
+
 func move_unit(unit: BattleUnit, goal: Movement.Step) -> void:
+	m_moved_ids.append(unit.id)
+	m_move_starts.append(_snapshot())
 	state.events = []
 	Movement.walk(state, unit, goal)
 	unit.has_moved = true
@@ -73,6 +93,7 @@ func move_unit(unit: BattleUnit, goal: Movement.Step) -> void:
 
 ## 환경(홍수·익사) → 적(예고 실행 → 이동) → 익사 → 새 예고 → 승패
 func end_turn() -> void:
+	_forget_moves()
 	state.events = []
 	state.phase = BattleState.Phase.ENVIRONMENT
 	if state.has_flood and state.turn % Balance.FLOOD_INTERVAL == 0 and state.flood_level < Balance.FLOOD_MAX:
@@ -97,6 +118,34 @@ func end_turn() -> void:
 	for unit: BattleUnit in state.alive_units(true):
 		unit.has_moved = false
 		unit.has_acted = false
+	mark_turn_start()
+
+
+## 지금 상태를 이번 턴의 처음으로 삼는다.
+func mark_turn_start() -> void:
+	m_has_acted = false
+	_forget_moves()
+	m_turn_start = _snapshot()
+
+
+func can_undo_move() -> bool:
+	return state.phase == BattleState.Phase.PLAYER and not is_tutorial() and not m_move_starts.is_empty()
+
+
+## 마지막 이동을 취소하고 그 유닛의 id 를 돌려준다.
+func undo_move() -> int:
+	state = m_move_starts.pop_back()
+	return m_moved_ids.pop_back()
+
+
+func can_undo_turn() -> bool:
+	return state.phase == BattleState.Phase.PLAYER and not is_tutorial() and not is_turn_undone and (m_has_acted or not m_move_starts.is_empty())
+
+
+func undo_turn() -> void:
+	is_turn_undone = true
+	state = m_turn_start
+	mark_turn_start()
 
 
 ## 내 턴에 적을 전멸시켰으면 턴 종료를 기다리지 않고 이긴다.
@@ -130,6 +179,19 @@ func _run_enemy(enemy: BattleUnit) -> void:
 	elif not enemy.is_dead and not has_charged:
 		EnemyBrain.move(state, enemy)
 	state.note_chain()
+
+
+func _forget_moves() -> void:
+	m_moved_ids.clear()
+	m_move_starts.clear()
+
+
+## copy() 는 지난 기록을 빼므로 따로 챙긴다.
+func _snapshot() -> BattleState:
+	var snapshot: BattleState = state.copy()
+	snapshot.logs = state.logs.duplicate()
+	snapshot.turn_records = state.turn_records.duplicate()
+	return snapshot
 
 
 ## 이번 턴의 기록을 남기고 승패를 가린다.

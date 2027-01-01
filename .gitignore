@@ -1,5 +1,8 @@
 .godot/
 
+# 유료 에셋(별도 비공개 저장소)
+/assets_private/
+
 # 빌드 결과물
 /build/
 *.pck

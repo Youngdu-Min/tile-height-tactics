@@ -20,6 +20,9 @@ const BUTTON_SIZE: float = 48.0
 const BUTTON_GAP: float = 6.0
 const BUTTON_STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 const OPEN_TIME: float = 0.18
+## 깜박임 한 번의 시간과 가장 밝을 때의 밝기
+const BLINK_TIME: float = 1.4
+const BLINK_LIGHT: float = 2.0
 const USED: Color = Color(1.0, 1.0, 1.0, 0.2)
 const DONE: Color = Color(0.5, 0.5, 0.55)
 const DEAD: Color = Color(0.22, 0.2, 0.22)
@@ -28,11 +31,19 @@ var m_is_open: bool = false
 ## 펼친 정도(0~1)
 var m_openness: float = 0.0
 var m_tween: Tween
+var m_blinking: Array[StringName] = []
+var m_blink_time: float = 0.0
 ## 이 칸의 무기 버튼만 쓰는 스타일. 키는 테마의 원본이다.
 var m_styles: Dictionary[StyleBoxFlat, StyleBoxFlat] = {}
 
 
+func _process(delta: float) -> void:
+	m_blink_time += delta
+	_show_blink(0.5 - 0.5 * cos(m_blink_time / BLINK_TIME * TAU))
+
+
 func setup(unit: BattleUnit) -> void:
+	set_process(false)
 	%Name.text = unit.display_name
 	%Stage.add_child(UnitView.create_portrait(unit.type))
 	%Portrait.texture = %Stage.get_texture()
@@ -59,6 +70,22 @@ func update_weapons(state: BattleState, unit: BattleUnit, selection: BoardMarks.
 		button.setup(button.action_id, WeaponRules.can_use(state, unit), is_open and selection.mode == button.action_id)
 	if is_open != m_is_open:
 		_animate(is_open)
+
+
+## 같은 버튼이 이미 깜박이고 있으면 박자를 잇는다.
+func blink_weapons(weapons: Array[StringName]) -> void:
+	if weapons == m_blinking:
+		return
+	m_blinking = weapons
+	m_blink_time = 0.0
+	_show_blink(0.0)
+	set_process(not weapons.is_empty())
+
+
+func _show_blink(amount: float) -> void:
+	var light: float = lerpf(1.0, BLINK_LIGHT, amount)
+	for button: ActionButton in %Weapons.get_children():
+		button.self_modulate = Color(light, light, light) if m_blinking.has(button.action_id) else Color.WHITE
 
 
 ## 펼친 칸의 몇 번째 무기 버튼을 누른다. 없거나 쓸 수 없는 버튼이면 아무 일도 하지 않는다.

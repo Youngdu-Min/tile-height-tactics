@@ -180,7 +180,7 @@ static func _create_chain() -> Node3D:
 
 func _load_model() -> void:
 	var config: Dictionary = MODELS[type]
-	var model: Node3D = (load(config.path) as PackedScene).instantiate()
+	var model: Node3D = (load(PrivateAssets.pick(config.path)) as PackedScene).instantiate()
 	model.scale = Vector3.ONE * MODEL_SCALE
 	add_child(model)
 	m_animation = model.find_child("AnimationPlayer")
@@ -203,7 +203,7 @@ func _hold(model: Node3D, bone: String, item: String) -> void:
 	var slot: BoneAttachment3D = BoneAttachment3D.new()
 	(model.find_child("Skeleton3D") as Skeleton3D).add_child(slot)
 	slot.bone_name = bone
-	slot.add_child((load(SKELETONS + item + ".gltf") as PackedScene).instantiate())
+	slot.add_child((load(PrivateAssets.pick(SKELETONS + item + ".gltf")) as PackedScene).instantiate())
 
 
 ## 앞 지형에 가려진 부분은 진영 색 실루엣으로 비쳐 보인다.

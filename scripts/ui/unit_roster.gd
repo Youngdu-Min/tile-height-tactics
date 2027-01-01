@@ -37,6 +37,13 @@ func update_weapons(state: BattleState, selection: BoardMarks.Selection) -> void
 		m_rows[unit_id].update_weapons(state, state.units[unit_id], selection)
 
 
+## 그 유닛의 무기 버튼 가운데 weapons 만 깜박인다. 나머지 칸은 멈춘다.
+func blink_weapons(unit_id: int, weapons: Array[StringName]) -> void:
+	var none: Array[StringName] = []
+	for row_id: int in m_rows:
+		m_rows[row_id].blink_weapons(weapons if row_id == unit_id else none)
+
+
 ## 고른 아군의 몇 번째 무기 버튼을 누른다.
 func press_weapon(index: int) -> void:
 	for row: RosterRow in m_rows.values():
