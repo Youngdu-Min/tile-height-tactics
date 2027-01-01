@@ -37,7 +37,6 @@ var is_active: bool = false
 var m_board: BoardView
 var m_action_bar: ActionBar
 var m_turn_panel: TurnPanel
-var m_roster: UnitRoster
 var m_battle: Battle
 var m_selection: BoardMarks.Selection
 var m_step: Step = Step.MOVE
@@ -58,11 +57,10 @@ func _ready() -> void:
 	%StageList.pressed.connect(stage_list_requested.emit)
 
 
-func setup(board: BoardView, action_bar: ActionBar, turn_panel: TurnPanel, roster: UnitRoster) -> void:
+func setup(board: BoardView, action_bar: ActionBar, turn_panel: TurnPanel) -> void:
 	m_board = board
 	m_action_bar = action_bar
 	m_turn_panel = turn_panel
-	m_roster = roster
 	m_board.event_played.connect(_on_event_played)
 	m_board.rig.turned.connect(_on_view_turned)
 
@@ -351,13 +349,8 @@ func _guide_strike() -> void:
 	if m_time < FLASH_TIME * 2.0:
 		var ratio: float = fmod(m_time, FLASH_TIME) / FLASH_TIME
 		_outline_cell(HILL, lerpf(2.4, 1.0, ease(ratio, 0.4)), BoardView.RED)
-	elif m_selection.unit_id != ALLY_ID:
+	elif m_selection.unit_id != ALLY_ID or m_selection.mode != &"strike":
 		_point_down(_unit_point(ALLY_ID))
-	elif m_selection.mode != &"strike":
-		var button: Rect2 = m_roster.weapon_rect(ALLY_ID, &"strike")
-		m_marks.has_arrow = true
-		m_marks.arrow_angle = -PI / 2.0
-		m_marks.arrow_tip = Vector2(button.get_center().x, button.end.y + 8.0)
 	else:
 		_point_down(_unit_point(ENEMY_ID))
 

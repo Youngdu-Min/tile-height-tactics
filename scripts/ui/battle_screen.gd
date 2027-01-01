@@ -73,7 +73,7 @@ func _ready() -> void:
 	m_intro.stage_list_requested.connect(_open_stage_select)
 	m_stage_select.stage_chosen.connect(_start_stage)
 	m_stage_select.unlock_all_requested.connect(_unlock_all)
-	m_tutorial.setup(m_board, m_action_bar, m_turn_panel, m_roster)
+	m_tutorial.setup(m_board, m_action_bar, m_turn_panel)
 	m_tutorial.step_started.connect(_on_tutorial_step_started)
 	m_tutorial.skipped.connect(_open_stage_select)
 	m_tutorial.next_requested.connect(_start_stage.bind(0))
@@ -255,6 +255,7 @@ func _nudge_piles() -> void:
 func _refresh_board() -> void:
 	if not m_board.timeline:
 		m_board.refresh(m_battle.state, BoardMarks.build(m_battle.state, m_selection))
+		m_overlay.next_action = _next_mode()
 	var preview: ActionPreview = m_board.marks.preview if m_board.marks else null
 	m_action_bar.hand.is_on_target = preview and preview.result
 	m_tile_info.show_cell(m_board.state, m_selection.hover)
@@ -326,9 +327,7 @@ func _pick_target(cell: Vector2i) -> void:
 			return
 	var here: BattleUnit = state.unit_at(cell)
 	if here:
-		_select_unit(here.id)
-		m_board.sounds.play_sound(&"select")
-		_refresh()
+		_click_unit(here)
 	else:
 		_cancel()
 
@@ -338,9 +337,7 @@ func _click_board(cell: Vector2i) -> void:
 	var state: BattleState = m_battle.state
 	var here: BattleUnit = state.unit_at(cell)
 	if here:
-		_select_unit(here.id)
-		m_board.sounds.play_sound(&"select")
-		_refresh()
+		_click_unit(here)
 		return
 	if m_selection.unit_id >= 0:
 		var unit: BattleUnit = state.units[m_selection.unit_id]
@@ -353,6 +350,17 @@ func _click_board(cell: Vector2i) -> void:
 				_show_result(before)
 				return
 	_select_unit(-1)
+	_refresh()
+
+
+## 고른 아군을 다시 누르면 다음 행동을 잡는다.
+func _click_unit(unit: BattleUnit) -> void:
+	var next: StringName = _next_mode()
+	if unit.id != m_selection.unit_id or CardRules.ALL.has(m_selection.mode):
+		_select_unit(unit.id)
+	elif next != &"":
+		m_selection.mode = next
+	m_board.sounds.play_sound(&"select")
 	_refresh()
 
 
@@ -461,6 +469,23 @@ func _default_mode() -> StringName:
 	if Movement.can_move(m_battle.state, unit):
 		return &"move"
 	return WeaponRules.OF[unit.type][0] if WeaponRules.can_use(m_battle.state, unit) else &""
+
+
+## 고른 아군을 다시 누르면 잡힐 행동. 이동 → 무기들 → 이동으로 돈다. 바뀔 것이 없거나 카드를 잡았으면 빈 이름
+func _next_mode() -> StringName:
+	if m_selection.unit_id < 0:
+		return &""
+	var unit: BattleUnit = m_battle.state.units[m_selection.unit_id]
+	var modes: Array[StringName] = []
+	if Movement.can_move(m_battle.state, unit):
+		modes.append(&"move")
+	if WeaponRules.can_use(m_battle.state, unit):
+		modes.append_array(WeaponRules.OF[unit.type])
+	var index: int = modes.find(m_selection.mode)
+	if index < 0 or modes.size() < 2:
+		return &""
+	var next: StringName = modes[(index + 1) % modes.size()]
+	return next if next == &"move" or m_tutorial.allows_weapon(next) else &""
 
 
 ## 잡은 무기·카드를 내려놓는다. 내려놓을 게 없으면 선택을 푼다.
