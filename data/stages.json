@@ -28,8 +28,7 @@
    "binder": [3,6]
   },
   "enemies": [
-   ["melee", 2, 2],
-   ["melee", 5, 2]
+   ["melee", 3, 2]
   ]
  },
  {
