@@ -11,8 +11,8 @@ func _ready() -> void:
 
 func setup(stage: Dictionary, is_unlocked: bool, is_cleared: bool) -> void:
 	%Title.text = stage.name
-	%Size.text = "아군 %d · 적 %d · %d턴" % [stage.units.size(), stage.enemies.size(), stage.turn_limit]
-	%WinCondition.text = StageCatalog.win_condition(stage) if is_unlocked else "잠김"
+	%Size.text = "아군 %d · 적 %d" % [stage.units.size(), stage.enemies.size()]
+	%WinCondition.text = StageCatalog.WIN_CONDITION if is_unlocked else "잠김"
 	%Start.visible = is_unlocked
 	%Start.text = "다시 하기" if is_cleared else "시작"
 	modulate.a = 1.0 if is_unlocked else 0.45

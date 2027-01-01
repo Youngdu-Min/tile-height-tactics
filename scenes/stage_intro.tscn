@@ -43,21 +43,6 @@ text = "목표"
 unique_name_in_owner = true
 theme_type_variation = &"Heading"
 
-[node name="Extra" type="PanelContainer" parent="Box/Column/Aims"]
-size_flags_horizontal = 3
-theme_type_variation = &"Card"
-
-[node name="Column" type="VBoxContainer" parent="Box/Column/Aims/Extra"]
-
-[node name="Title" type="Label" parent="Box/Column/Aims/Extra/Column"]
-theme_type_variation = &"SubHeading"
-text = "도전 과제 (선택)"
-
-[node name="Challenges" type="Label" parent="Box/Column/Aims/Extra/Column"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 13
-theme_override_constants/line_spacing = 4
-
 [node name="Note" type="Label" parent="Box/Column"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 13

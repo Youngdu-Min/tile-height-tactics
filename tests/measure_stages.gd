@@ -4,6 +4,7 @@ extends SceneTree
 ## 봇의 종류는 battle_bot.gd 에 있다.
 
 const BattleBot = preload("res://tests/battle_bot.gd")
+const CappedBattle = preload("res://tests/capped_battle.gd")
 const MODES: Array[String] = ["random", "weapons", "cards", "cards_only"]
 const RANDOM_GAMES_PER_GAME: int = 20
 
@@ -22,7 +23,7 @@ func _init() -> void:
 		var environment_kills: int = 0
 		for game: int in games:
 			seed(1000 * stage_index + game)
-			var battle: Battle = Battle.new(stage_index)
+			var battle: Battle = CappedBattle.new(stage_index, BattleBot.TURN_CAP)
 			bot.play_out(battle, mode)
 			var metrics: Dictionary = battle.metrics()
 			kills += metrics.kills

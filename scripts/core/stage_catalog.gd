@@ -6,6 +6,7 @@ const PATH: String = "res://data/stages.json"
 ## 연습. 번호가 밀리지 않도록 목록에 넣지 않는다.
 const TUTORIAL_PATH: String = "res://data/tutorial.json"
 const TUTORIAL_INDEX: int = -1
+const WIN_CONDITION: String = "적 전멸"
 
 static var s_stages: Array[Dictionary] = []
 static var s_tutorial: Dictionary = {}
@@ -40,10 +41,6 @@ static func save_heights(index: int) -> bool:
 		text = text.substr(0, numbers[order].get_start()) + str(int(heights[order])) + text.substr(numbers[order].get_end())
 	var file: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
 	return file != null and file.store_string(text)
-
-
-static func win_condition(stage: Dictionary) -> String:
-	return "%d턴 안에 적 전멸" % stage.turn_limit
 
 
 static func to_cell(values: Array) -> Vector2i:

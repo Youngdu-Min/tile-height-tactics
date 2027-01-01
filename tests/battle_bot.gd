@@ -3,6 +3,9 @@ extends RefCounted
 ## random = 아무 행동이나 함, weapons = 카드 없이 최선의 한 수, cards = 카드까지 포함해 최선의 한 수,
 ## cards_only = 무기 없이 이동과 카드만으로 최선의 한 수
 
+## 이 턴까지 못 이기면 진 것으로 센다. 게임에는 턴 제한이 없어 그냥 두면 끝나지 않을 수 있다.
+const TURN_CAP: int = 20
+
 ## 점수에 섞는 무작위 폭. 키우면 최선이 아닌 수도 둬서 다른 길을 찾는다.
 var jitter: float = 2.0
 

@@ -1,5 +1,5 @@
 {
-  "name": "0. 연습", "units": ["binder"], "turn_limit": 3,
+  "name": "0. 연습", "units": ["binder"],
   "deck": {"raise": 1, "bucket": 1}, "unlock": [], "note": "", "flood": false,
   "heights": [
     [1, 1, 1, 1, 1, 1, 1, 1],

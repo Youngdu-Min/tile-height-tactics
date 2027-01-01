@@ -4,7 +4,6 @@
   "units": [
    "binder"
   ],
-  "turn_limit": 5,
   "deck": {
    "bucket": 2
   },
@@ -39,7 +38,6 @@
    "binder",
    "marksman"
   ],
-  "turn_limit": 5,
   "deck": {
    "bucket": 2,
    "raise": 2
@@ -78,7 +76,6 @@
    "binder",
    "marksman"
   ],
-  "turn_limit": 6,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -119,7 +116,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 4,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -177,7 +173,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 4,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -229,7 +224,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
   "deck": {
    "bucket": 2,
    "raise": 2,
@@ -277,7 +271,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
   "deck": {
    "raise": 2,
    "lower": 2,
@@ -325,7 +318,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 5,
   "deck": {
    "raise": 2,
    "lower": 2,
@@ -374,7 +366,6 @@
    "marksman",
    "sapper"
   ],
-  "turn_limit": 6,
   "deck": {
    "raise": 2,
    "lower": 2,

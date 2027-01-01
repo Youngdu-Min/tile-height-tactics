@@ -4,6 +4,7 @@ extends SceneTree
 
 const TRACE_PATH: String = "res://tests/web_trace.txt"
 const STAGES_PATH: String = "res://tests/web_stages.json"
+const CappedBattle = preload("res://tests/capped_battle.gd")
 const MAX_REPORTS: int = 5
 const ARROWS: Dictionary[Vector2i, String] = {
 	Vector2i.ZERO: "", Vector2i.UP: "↑", Vector2i.RIGHT: "→", Vector2i.DOWN: "↓", Vector2i.LEFT: "←",
@@ -26,7 +27,8 @@ func _init() -> void:
 		var actual: String = expected
 		match line[0]:
 			"G":
-				m_battle = Battle.new(int(expected))
+				# 턴 제한도 웹판 규칙이다.
+				m_battle = CappedBattle.new(int(expected), int(StageCatalog.all()[int(expected)].turn_limit))
 				battles += 1
 			"A":
 				action = expected

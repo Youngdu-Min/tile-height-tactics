@@ -1,6 +1,6 @@
 class_name StageIntro
 extends ColorRect
-## 스테이지 시작 카드: 목표, 도전 과제, 새로 열린 행동
+## 스테이지 시작 카드: 목표, 새로 열린 행동
 
 signal started
 signal stage_list_requested
@@ -15,8 +15,7 @@ func _ready() -> void:
 
 func open(stage: Dictionary) -> void:
 	%Title.text = stage.name
-	%WinCondition.text = StageCatalog.win_condition(stage)
-	%Challenges.text = "\n".join(BattleReport.challenge_lines())
+	%WinCondition.text = StageCatalog.WIN_CONDITION
 	%Note.text = stage.note
 	%Note.visible = stage.note != ""
 	%Unlocked.visible = not stage.unlock.is_empty()

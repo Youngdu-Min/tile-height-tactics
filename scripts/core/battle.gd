@@ -13,7 +13,6 @@ func _init(index: int, definition: Dictionary = {}) -> void:
 	stage_index = index
 	stage = StageCatalog.all()[index] if definition.is_empty() else definition
 	state = BattleState.new()
-	state.turn_limit = int(stage.turn_limit)
 	state.has_flood = stage.flood
 	for row: Array in stage.heights:
 		state.heights.append_array(PackedInt32Array(row))
@@ -147,8 +146,6 @@ func _judge() -> void:
 		state.over_reason = "적 전멸"
 	elif state.alive_units(true).is_empty():
 		state.over_reason = "아군 전멸"
-	elif state.turn >= state.turn_limit:
-		state.over_reason = "턴 초과"
 	else:
 		return
 	state.phase = BattleState.Phase.OVER

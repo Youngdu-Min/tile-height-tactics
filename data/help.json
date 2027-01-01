@@ -40,7 +40,7 @@
 		"charge": {"note": "{charge_damage}딜, {charge_push}칸 밀기", "rule": "오르막 턱에 막힌다."}
 	},
 	"turn": ["[b]내 턴[/b]\n이동 1 · 무기 1 · 카드", "[b]홍수[/b]\n수위 상승", "[b]적 공격[/b]\n예고한 칸", "[b]적 이동[/b]", "[b]새 예고[/b]\n빨간 칸"],
-	"turn_note": "매 턴 손패 {hand}장, 결정 {energy}개. 남아도 넘어가지 않고, 덱은 같은 순서로 다시 돈다. 제한 턴 안에 적을 전멸시키면 승리.",
+	"turn_note": "매 턴 손패 {hand}장, 결정 {energy}개. 남아도 넘어가지 않고, 덱은 같은 순서로 다시 돈다. 적을 전멸시키면 승리.",
 	"rules": [
 		{"text": "1층은 오르내린다", "heights": [1, 2], "units": [["binder", 0]], "mark": "ok"},
 		{"text": "2층 오르기는 아군만, 이동 끝", "heights": [0, 2], "units": [["binder", 0]], "mark": "ok"},

@@ -6,6 +6,7 @@ extends SceneTree
 ## 결과는 판의 순서와 무관하므로, 오래 걸리면 파일을 나눠 동시에 돌려도 된다.
 
 const BattleBot = preload("res://tests/battle_bot.gd")
+const CappedBattle = preload("res://tests/capped_battle.gd")
 
 const BROKEN: String = "판 오류"
 const UNSOLVED: String = "풀이 못 찾음"
@@ -22,7 +23,7 @@ const NORMAL_JITTER: float = 2.0
 const SAME_ENEMY_MAX: int = 2
 ## 전투에 쓰이는 항목. name, note 같은 화면용 항목은 없어도 된다.
 const REQUIRED: Dictionary[String, int] = {
-	"turn_limit": TYPE_FLOAT, "deck": TYPE_DICTIONARY, "flood": TYPE_BOOL, "heights": TYPE_ARRAY,
+	"deck": TYPE_DICTIONARY, "flood": TYPE_BOOL, "heights": TYPE_ARRAY,
 	"cracks": TYPE_ARRAY, "players": TYPE_DICTIONARY, "enemies": TYPE_ARRAY,
 }
 
@@ -74,8 +75,6 @@ func _find_errors(board: Variant) -> Array[String]:
 			errors.append("%s 형식이 다름" % key)
 	if not errors.is_empty():
 		return errors
-	if not _is_whole(board.turn_limit, 1, 99):
-		errors.append("turn_limit 은 1 이상의 정수여야 함")
 	_check_heights(board.heights, errors)
 	for crack: Variant in board.cracks:
 		if not _is_cell(crack, 0) or crack.size() != 3 or not _is_whole(crack[2], 1, Balance.TILE_HP):
@@ -191,7 +190,7 @@ func _measure(board: Dictionary, seed_count: int, result: Dictionary) -> void:
 	result.both_wins = both_wins
 	result.retried_wins = retried_wins
 	result.unsolved_seeds = unsolved_seeds
-	result.turn_limit = int(board.turn_limit)
+	result.turn_cap = BattleBot.TURN_CAP
 	# 아래 셋은 이긴 판(다시 시도 포함)의 평균이다. 이긴 판이 없으면 null.
 	result.avg_turn = snappedf(float(turns) / solved, 0.01) if solved > 0 else null
 	result.avg_lost_hp = snappedf(float(lost_hp) / solved, 0.01) if solved > 0 else null
@@ -237,7 +236,7 @@ func _play(board: Dictionary, mode: String, deck_seed: int, bot_seed: int) -> Ba
 
 
 func _new_battle(board: Dictionary, deck_seed: int) -> Battle:
-	var battle: Battle = Battle.new(-1, board)
+	var battle: Battle = CappedBattle.new(-1, BattleBot.TURN_CAP, board)
 	battle.state.deck = Deck.from_counts(board.deck, deck_seed)
 	return battle
 
@@ -252,7 +251,7 @@ func _report(result: Dictionary) -> void:
 		line += " | 무작위 %.1f%% | 유닛만 %d, 권능만 %d, 둘 다 %d /%d | 다시 해서 이긴 패 %d" % [
 			result.random_win_rate * 100.0, result.weapons_wins, result.cards_only_wins, result.both_wins, result.seeds, result.retried_wins]
 		if result.avg_turn != null:
-			line += " | %.1f/%d턴 | 잃은 체력 %.1f" % [result.avg_turn, result.turn_limit, result.avg_lost_hp]
+			line += " | %.1f턴 | 잃은 체력 %.1f" % [result.avg_turn, result.avg_lost_hp]
 		if result.environment_rate != null:
 			line += " | 환경 처치 %d%%" % roundi(result.environment_rate * 100.0)
 		line += " | 첫 턴 선택지 %d" % result.first_turn_choices

@@ -12,7 +12,6 @@ const CAUSE_NAMES: Dictionary[StringName, String] = {
 const ENVIRONMENT_CAUSES: Array[StringName] = [&"fall", &"collapse", &"drown"]
 
 var turn: int = 1
-var turn_limit: int = 6
 var phase: Phase = Phase.PLAYER
 var is_won: bool = false
 var over_reason: String = ""
@@ -42,7 +41,6 @@ var m_spread_cells: Dictionary[Vector2i, bool] = {}
 func copy() -> BattleState:
 	var state: BattleState = BattleState.new()
 	state.turn = turn
-	state.turn_limit = turn_limit
 	state.phase = phase
 	state.is_won = is_won
 	state.over_reason = over_reason
