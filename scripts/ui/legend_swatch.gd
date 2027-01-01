@@ -15,6 +15,8 @@ func _draw() -> void:
 		"hp":
 			for index: int in 4:
 				draw_rect(Rect2(center + Vector2(index * 9.0 - 17.5, -5.0), Vector2(8.0, 10.0)), UnitView.ENEMY_COLOR if index < 2 else BoardOverlay.LOSS)
+		"elite":
+			Glyphs.elite(self, center, 11.0)
 		"stun":
 			Glyphs.dashed_ring(self, center, 9.0, 3.0, BoardView.STUN)
 		"bind":
@@ -30,6 +32,8 @@ func _draw() -> void:
 		"charge":
 			_draw_tile(BoardView.RED, 0.3)
 			Glyphs.arrow(self, center - Vector2(8.0, 0.0), center + Vector2(9.0, 0.0), 3.0, BoardView.RED)
+		"height":
+			Glyphs.arrow(self, center - Vector2(10.0, 0.0), center + Vector2(10.0, 0.0), 3.0, HeightArrow.LIT)
 		"move":
 			_draw_tile(UnitView.PLAYER_COLOR, 0.45)
 		"enemy_move":

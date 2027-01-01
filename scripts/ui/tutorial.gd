@@ -11,9 +11,12 @@ signal stage_list_requested
 enum Step { MOVE, ROTATE, INSPECT, WAIT, STRIKE, RAISE, BLOCK, DROP, DONE }
 
 const TEXTS: Array[String] = [
-	"언덕 위로 올라가자", "벽 뒤에 누가 있다", "적을 눌러 보자", "턴을 넘기자",
+	"언덕 위로 올라가자", "벽 뒤에 누가 있다", "적을 누르면 정보가 보인다", "턴을 넘기자",
 	"빨간 칸은 곧 공격받는다. 먼저 베자", "발밑을 올려 피하자", "근접은 같은 높이만 때린다", "물로 밀어 보자",
 ]
+## 4번에서 "턴을 넘기자"보다 먼저 띄우는 글과 그 시간. 그동안 적 정보의 화살표가 두 번 반짝인다.
+const ARROW_TEXT: String = "밝은 화살표: 때릴 수 있는 높이"
+const ARROW_TIME: float = 2.2
 const RETRY_TEXT: String = "다시 해 보자"
 const HILL: Vector2i = Vector2i(3, 2)
 const ENEMY_SPOT: Vector2i = Vector2i(3, 3)
@@ -37,7 +40,8 @@ var is_active: bool = false
 var m_board: BoardView
 var m_action_bar: ActionBar
 var m_turn_panel: TurnPanel
-var m_unit_actions: UnitActions
+var m_roster: UnitRoster
+var m_enemy_card: EnemyCard
 var m_battle: Battle
 var m_selection: BoardMarks.Selection
 var m_step: Step = Step.MOVE
@@ -58,11 +62,12 @@ func _ready() -> void:
 	%StageList.pressed.connect(stage_list_requested.emit)
 
 
-func setup(board: BoardView, action_bar: ActionBar, turn_panel: TurnPanel, unit_actions: UnitActions) -> void:
+func setup(board: BoardView, action_bar: ActionBar, turn_panel: TurnPanel, roster: UnitRoster, enemy_card: EnemyCard) -> void:
 	m_board = board
 	m_action_bar = action_bar
 	m_turn_panel = turn_panel
-	m_unit_actions = unit_actions
+	m_roster = roster
+	m_enemy_card = enemy_card
 	m_board.event_played.connect(_on_event_played)
 	m_board.rig.turned.connect(_on_view_turned)
 
@@ -87,7 +92,9 @@ func _process(delta: float) -> void:
 			_play_rotate_hint()
 		Step.INSPECT:
 			_point_down(_unit_point(ENEMY_ID))
-		Step.WAIT, Step.BLOCK:
+		Step.WAIT:
+			_guide_wait()
+		Step.BLOCK:
 			m_action_bar.glow_end_turn(0.5 - 0.5 * cos(m_time * 5.0))
 		Step.STRIKE:
 			_guide_strike()
@@ -234,7 +241,7 @@ func _begin(step: Step) -> void:
 	m_step = step
 	m_time = 0.0
 	_reset_effects()
-	%Text.text = TEXTS[step]
+	%Text.text = ARROW_TEXT if step == Step.WAIT else TEXTS[step]
 	%Dots.set_step(step, TEXTS.size())
 	m_board.rig.rotate_time = ROTATE_TIME if step == Step.ROTATE else Balance.TIME_ROTATE
 	m_action_bar.is_turn_locked = not allows_end_turn()
@@ -265,6 +272,7 @@ func _reset_effects() -> void:
 	m_turn_panel.glow_rotate(Vector2.ZERO)
 	m_board.rig.sway(0.0)
 	m_board.glow_unit(ENEMY_ID, 0.0)
+	m_enemy_card.glow_heights(0.0)
 
 
 func _pause_for(time: float, on_end: Callable) -> void:
@@ -345,6 +353,16 @@ func _play_rotate_hint() -> void:
 	m_marks.key_points = [Vector2(size.x * 0.21, size.y * 0.42), Vector2(size.x * 0.79, size.y * 0.42)]
 
 
+## 적 정보의 화살표 뜻을 먼저 알려 준 뒤 턴 종료를 가리킨다.
+func _guide_wait() -> void:
+	if m_time < ARROW_TIME:
+		m_enemy_card.glow_heights(0.5 - 0.5 * cos(m_time / ARROW_TIME * TAU * 2.0))
+		return
+	m_enemy_card.glow_heights(0.0)
+	%Text.text = TEXTS[Step.WAIT]
+	m_action_bar.glow_end_turn(0.5 - 0.5 * cos((m_time - ARROW_TIME) * 5.0))
+
+
 ## 공격받는 발밑이 크게 두 번 번쩍인 뒤, 다음에 누를 것을 가리킨다.
 func _guide_strike() -> void:
 	const FLASH_TIME: float = 0.55
@@ -354,7 +372,7 @@ func _guide_strike() -> void:
 	elif m_selection.unit_id != ALLY_ID:
 		_point_down(_unit_point(ALLY_ID))
 	elif m_selection.mode != &"strike":
-		var button: Rect2 = m_unit_actions.button_of(&"strike").get_global_rect()
+		var button: Rect2 = m_roster.button_of(ALLY_ID, &"strike").get_global_rect()
 		_point_down(Vector2(button.get_center().x, button.position.y))
 	else:
 		_point_down(_unit_point(ENEMY_ID))

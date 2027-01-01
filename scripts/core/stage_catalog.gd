@@ -6,6 +6,8 @@ const PATH: String = "res://data/stages.json"
 ## 연습. 번호가 밀리지 않도록 목록에 넣지 않는다.
 const TUTORIAL_PATH: String = "res://data/tutorial.json"
 const TUTORIAL_INDEX: int = -1
+## 적 항목 [종류, x, y] 뒤에 붙이면 정예가 된다.
+const ELITE: String = "elite"
 const WIN_CONDITION: String = "적 전멸"
 
 static var s_stages: Array[Dictionary] = []

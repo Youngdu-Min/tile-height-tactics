@@ -154,6 +154,8 @@ func _draw_unit(unit: BattleUnit) -> void:
 	if is_flat:
 		_draw_token(unit, anchor, color)
 	draw_rect(Rect2(origin, Vector2(width, 9.0)).grow(2.0), BACKING)
+	if unit.is_elite:
+		Glyphs.elite(self, origin + Vector2(-11.0, 4.0), 8.0)
 	var loss: int = 0 if board.timeline else board.marks.hp_loss_of(unit)
 	for index: int in unit.max_hp:
 		var tint: Color = Color(1.0, 1.0, 1.0, 0.13)

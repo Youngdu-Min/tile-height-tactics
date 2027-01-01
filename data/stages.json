@@ -63,10 +63,10 @@
    "marksman": [4,6]
   },
   "enemies": [
-   ["melee", 3, 5],
-   ["melee", 4, 5],
-   ["direct", 0, 1],
-   ["direct", 7, 1]
+   ["melee", 6, 5],
+   ["melee", 7, 7],
+   ["direct", 1, 7],
+   ["direct", 3, 0]
   ]
  },
  {
@@ -104,8 +104,10 @@
   },
   "enemies": [
    ["arc", 3, 1],
-   ["melee", 2, 4],
-   ["direct", 6, 2]
+   ["melee", 0, 2],
+   ["melee", 4, 0],
+   ["direct", 0, 0],
+   ["arc", 0, 3]
   ]
  },
  {
@@ -156,13 +158,11 @@
    "sapper": [4,6]
   },
   "enemies": [
-   ["charge", 3, 3],
+   ["charge", 3, 3, "elite"],
    ["charge", 1, 1],
    ["melee", 4, 5],
    ["direct", 6, 0],
-   ["direct", 0, 0],
-   ["arc", 5, 1],
-   ["arc", 3, 1]
+   ["direct", 0, 0]
   ]
  },
  {
@@ -209,11 +209,12 @@
    "sapper": [4,6]
   },
   "enemies": [
-   ["charge", 2, 4],
-   ["direct", 3, 4],
-   ["melee", 4, 4],
-   ["melee", 5, 4],
-   ["arc", 5, 1]
+   ["direct", 1, 3, "elite"],
+   ["direct", 5, 2],
+   ["arc", 4, 0, "elite"],
+   ["melee", 7, 1],
+   ["arc", 5, 1],
+   ["melee", 0, 5, "elite"]
   ]
  },
  {
@@ -257,10 +258,13 @@
    "sapper": [4,7]
   },
   "enemies": [
-   ["melee", 2, 1],
-   ["melee", 5, 1],
+   ["melee", 2, 1, "elite"],
+   ["melee", 3, 0],
    ["arc", 4, 3],
-   ["charge", 3, 4]
+   ["charge", 1, 7],
+   ["direct", 0, 0],
+   ["direct", 2, 0],
+   ["arc", 5, 7]
   ]
  },
  {
@@ -302,12 +306,13 @@
    "sapper": [3,7]
   },
   "enemies": [
-   ["melee", 1, 2],
-   ["melee", 6, 2],
-   ["direct", 0, 0],
-   ["arc", 7, 0],
+   ["melee", 2, 3, "elite"],
+   ["melee", 7, 1, "elite"],
+   ["direct", 0, 0, "elite"],
+   ["arc", 7, 3, "elite"],
    ["charge", 6, 5],
-   ["charge", 1, 5]
+   ["direct", 4, 7],
+   ["arc", 7, 2, "elite"]
   ]
  },
  {
@@ -350,12 +355,13 @@
   },
   "enemies": [
    ["melee", 2, 5],
-   ["melee", 6, 5],
+   ["melee", 6, 5, "elite"],
    ["direct", 7, 2],
-   ["direct", 6, 7],
-   ["arc", 6, 6],
-   ["charge", 5, 6],
-   ["charge", 6, 0]
+   ["direct", 0, 0],
+   ["arc", 7, 3],
+   ["charge", 3, 6, "elite"],
+   ["charge", 6, 0, "elite"],
+   ["arc", 2, 3]
   ]
  },
  {
@@ -397,12 +403,14 @@
    "sapper": [4,7]
   },
   "enemies": [
-   ["melee", 3, 1],
-   ["melee", 4, 6],
-   ["direct", 2, 3],
-   ["arc", 5, 4],
-   ["charge", 6, 4],
-   ["charge", 1, 3]
+   ["melee", 2, 2],
+   ["melee", 4, 6, "elite"],
+   ["direct", 3, 5, "elite"],
+   ["arc", 7, 7],
+   ["charge", 7, 6],
+   ["direct", 1, 3],
+   ["arc", 7, 2],
+   ["charge", 2, 5, "elite"]
   ]
  }
 ]

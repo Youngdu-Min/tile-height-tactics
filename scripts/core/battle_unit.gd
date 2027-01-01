@@ -12,6 +12,8 @@ var id: int = 0
 var type: StringName
 var display_name: String
 var is_player: bool = false
+## 체력과 피해가 더 높은 적
+var is_elite: bool = false
 var cell: Vector2i
 var hp: int = 0
 var max_hp: int = 0
@@ -26,16 +28,22 @@ var death_cause: StringName
 var intent: EnemyIntent
 
 
-static func create(unit_id: int, unit_type: StringName, start: Vector2i, is_ally: bool, suffix: String = "") -> BattleUnit:
+static func create(unit_id: int, unit_type: StringName, start: Vector2i, is_ally: bool, suffix: String = "", is_strong: bool = false) -> BattleUnit:
 	var unit: BattleUnit = BattleUnit.new()
 	unit.id = unit_id
 	unit.type = unit_type
-	unit.display_name = NAMES[unit_type] + suffix
+	unit.display_name = ("정예 " if is_strong else "") + NAMES[unit_type] + suffix
 	unit.is_player = is_ally
+	unit.is_elite = is_strong
 	unit.cell = start
-	unit.max_hp = Balance.PLAYER_HP if is_ally else Balance.ENEMY_HP[unit_type]
+	unit.max_hp = Balance.PLAYER_HP if is_ally else Balance.ENEMY_HP[unit_type] + (Balance.ELITE_HP if is_strong else 0)
 	unit.hp = unit.max_hp
 	return unit
+
+
+## 적이 한 번 때릴 때의 피해
+func attack_damage() -> int:
+	return Balance.ENEMY_DAMAGE[type] + (Balance.ELITE_DAMAGE if is_elite else 0)
 
 
 func copy() -> BattleUnit:
@@ -44,6 +52,7 @@ func copy() -> BattleUnit:
 	unit.type = type
 	unit.display_name = display_name
 	unit.is_player = is_player
+	unit.is_elite = is_elite
 	unit.cell = cell
 	unit.hp = hp
 	unit.max_hp = max_hp

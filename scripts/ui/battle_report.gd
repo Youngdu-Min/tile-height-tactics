@@ -27,7 +27,7 @@ static func intent_text(state: BattleState, enemy: BattleUnit) -> String:
 	if not enemy.intent:
 		return "예고 없음"
 	var bound: String = " · 속박" if state.is_bound(enemy) else ""
-	var damage: int = Balance.ENEMY_DAMAGE[enemy.type]
+	var damage: int = enemy.attack_damage()
 	if enemy.intent.is_charge:
 		return "%s 돌진 %d딜%s" % ["↑→↓←"[BattleState.DIRECTIONS.find(enemy.intent.direction)], damage, bound]
 	return "(%d,%d) 공격 %d딜%s" % [enemy.intent.target.x, enemy.intent.target.y, damage, bound]

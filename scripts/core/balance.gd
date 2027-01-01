@@ -36,6 +36,9 @@ const SAPPER_HEIGHT: int = 1
 const ENEMY_HP: Dictionary[StringName, int] = {&"melee": 3, &"direct": 2, &"arc": 2, &"charge": 4}
 const ENEMY_MOVE: Dictionary[StringName, int] = {&"melee": 2, &"direct": 1, &"arc": 1, &"charge": 2}
 const ENEMY_DAMAGE: Dictionary[StringName, int] = {&"melee": 2, &"direct": 2, &"arc": 2, &"charge": 3}
+## 정예 적이 더 가지는 체력과 피해
+const ELITE_HP: int = 1
+const ELITE_DAMAGE: int = 1
 const DIRECT_RANGE: int = 4
 const ARC_RANGE: int = 5
 const CHARGE_DISTANCE: int = 5
@@ -111,7 +114,7 @@ static func help_values() -> Dictionary:
 		"spread": COLLAPSE_SPREAD, "collapse_chain": COLLAPSE_CHAIN_MAX, "knock_chain": KNOCKBACK_CHAIN_MAX,
 		"water_down": WATER_COST_DOWN, "water_flat": WATER_COST_FLAT, "flood_interval": FLOOD_INTERVAL,
 		"flood_max": FLOOD_MAX, "energy": ENERGY_PER_TURN, "hand": HAND_SIZE,
-		"melee_damage": ENEMY_DAMAGE[&"melee"], "direct_damage": ENEMY_DAMAGE[&"direct"], "direct_range": DIRECT_RANGE,
-		"arc_damage": ENEMY_DAMAGE[&"arc"], "arc_range": ARC_RANGE, "charge_damage": ENEMY_DAMAGE[&"charge"],
-		"charge_distance": CHARGE_DISTANCE, "charge_push": CHARGE_KNOCKBACK, "charge_tile": CHARGE_TILE_DAMAGE,
+		"direct_range": DIRECT_RANGE,
+		"arc_range": ARC_RANGE, "charge_distance": CHARGE_DISTANCE, "charge_push": CHARGE_KNOCKBACK, "charge_tile": CHARGE_TILE_DAMAGE,
+		"elite_hp": ELITE_HP, "elite_damage": ELITE_DAMAGE,
 	}

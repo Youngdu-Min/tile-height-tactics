@@ -31,7 +31,7 @@ text = "스테이지 선택"
 
 [node name="Description" type="Label" parent="Box/Column"]
 theme_override_font_sizes/font_size = 12
-text = "진행은 저장되지 않는다."
+text = "진행은 자동으로 저장된다."
 
 [node name="Scroll" type="ScrollContainer" parent="Box/Column"]
 size_flags_vertical = 3

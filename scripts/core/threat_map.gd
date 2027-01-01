@@ -83,4 +83,4 @@ func _mark(cell: Vector2i, is_live: bool, arrow: Vector2i = Vector2i.ZERO) -> vo
 
 
 func _add_loss(unit: BattleUnit, enemy: BattleUnit) -> void:
-	losses[unit.id] = losses.get(unit.id, 0) + Balance.ENEMY_DAMAGE[enemy.type]
+	losses[unit.id] = losses.get(unit.id, 0) + enemy.attack_damage()

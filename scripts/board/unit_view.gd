@@ -5,6 +5,7 @@ extends Node3D
 const ADVENTURERS: String = "res://assets/models/kaykit_adventurers/"
 const SKELETONS: String = "res://assets/models/kaykit_skeletons/"
 const MODEL_SCALE: float = 0.44
+const ELITE_SCALE: float = 1.2
 const TURN_TIME: float = 0.12
 const OUTLINE_ALPHA: float = 0.75
 const PLAYER_COLOR: Color = Color("49a0ff")

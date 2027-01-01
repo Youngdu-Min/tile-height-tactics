@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ui/action_diagram.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/height_arrow.gd" id="4"]
 [ext_resource type="Texture2D" path="res://assets/icons/move.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/damage.svg" id="6"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -86,6 +87,22 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Move" type="Label" parent="Column/Top/Info/MoveRow"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+
+[node name="Gap" type="Control" parent="Column/Top/Info/MoveRow"]
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
+[node name="DamageIcon" type="TextureRect" parent="Column/Top/Info/MoveRow"]
+custom_minimum_size = Vector2(20, 20)
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Damage" type="Label" parent="Column/Top/Info/MoveRow"]
 unique_name_in_owner = true
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 15

@@ -28,7 +28,7 @@ func _init(index: int, definition: Dictionary = {}) -> void:
 		var type: StringName = StringName(enemy[0])
 		var is_repeated: bool = stage.enemies.filter(func(other: Array) -> bool: return other[0] == enemy[0]).size() > 1
 		counts[type] = counts.get(type, 0) + 1
-		_add_unit(type, Vector2i(int(enemy[1]), int(enemy[2])), false, "AB"[counts[type] - 1] if is_repeated else "")
+		_add_unit(type, Vector2i(int(enemy[1]), int(enemy[2])), false, "AB"[counts[type] - 1] if is_repeated else "", enemy.size() > 3 and enemy[3] == StageCatalog.ELITE)
 	state.deck = Deck.from_counts(stage.deck, Balance.DECK_SEED + index)
 	EnemyBrain.plan_all(state)
 
@@ -151,5 +151,5 @@ func _judge() -> void:
 	state.phase = BattleState.Phase.OVER
 
 
-func _add_unit(type: StringName, cell: Vector2i, is_player: bool, suffix: String) -> void:
-	state.units.append(BattleUnit.create(state.units.size(), type, cell, is_player, suffix))
+func _add_unit(type: StringName, cell: Vector2i, is_player: bool, suffix: String, is_elite: bool = false) -> void:
+	state.units.append(BattleUnit.create(state.units.size(), type, cell, is_player, suffix, is_elite))

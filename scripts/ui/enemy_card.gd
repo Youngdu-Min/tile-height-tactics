@@ -1,14 +1,15 @@
 class_name EnemyCard
 extends PanelContainer
-## 클릭한 적의 정보(오른쪽, 타일 정보 위): 초상화, 체력, 이동, 공격 버튼, 고른 공격의 범위·피해·때릴 수 있는 높이
+## 클릭한 적의 정보(오른쪽, 타일 정보 위): 초상화, 체력, 이동, 공격 버튼, 피해, 고른 공격의 범위·때릴 수 있는 높이
 
 const ATTACK_ICONS: Dictionary[StringName, Texture2D] = {
 	&"slash": preload("res://assets/icons/strike.svg"), &"shot": preload("res://assets/icons/marksman.svg"),
 	&"lob": preload("res://assets/icons/attack_lob.svg"), &"rush": preload("res://assets/icons/attack_rush.svg"),
 }
 
-## 지금 초상화와 버튼을 만들어 둔 적의 종류
+## 지금 초상화와 버튼을 만들어 둔 적의 종류와 피해
 var m_type: StringName = &""
+var m_damage: int = 0
 
 
 ## enemy_id 가 음수면 숨긴다.
@@ -17,10 +18,13 @@ func show_enemy(state: BattleState, enemy_id: int) -> void:
 	if not visible:
 		return
 	var enemy: BattleUnit = state.units[enemy_id]
-	if enemy.type != m_type:
+	if enemy.type != m_type or enemy.attack_damage() != m_damage:
+		m_damage = enemy.attack_damage()
 		_load_type(enemy.type)
 	%Name.text = enemy.display_name
+	%Name.modulate = Glyphs.ELITE if enemy.is_elite else Color.WHITE
 	%Hp.set_counts(enemy.hp, enemy.max_hp)
+	%Damage.text = str(m_damage)
 	%Move.text = str(Balance.ENEMY_MOVE[enemy.type])
 	%Status.visible = state.is_stunned(enemy) or state.is_bound(enemy)
 	if state.is_stunned(enemy):
@@ -30,6 +34,12 @@ func show_enemy(state: BattleState, enemy_id: int) -> void:
 		%Status.text = "속박: 이동 못 함"
 		%Status.add_theme_color_override(&"font_color", BoardView.BIND)
 	reset_size()
+
+
+## 높이 화살표를 눈에 띄게 한다(0~1). 연습에서 쓴다.
+func glow_heights(amount: float) -> void:
+	for arrow: HeightArrow in [%Up, %Level, %Down]:
+		arrow.glow(amount)
 
 
 func _load_type(type: StringName) -> void:
@@ -65,7 +75,7 @@ func _add_attack(attack: StringName, group: ButtonGroup) -> void:
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	button.add_theme_constant_override(&"icon_max_width", 24)
 	button.add_theme_font_size_override(&"font_size", 12)
-	button.tooltip_text = "%s: %s\n%s" % [EnemyAttacks.NAMES[attack], texts.note, texts.rule]
+	button.tooltip_text = "%s: %s\n%s" % [EnemyAttacks.NAMES[attack], texts.note.format({"damage": m_damage}), texts.rule]
 	button.pressed.connect(_show_attack.bind(attack))
 	%Attacks.add_child(button)
 

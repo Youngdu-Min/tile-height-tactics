@@ -113,12 +113,14 @@ func _check_units(board: Dictionary, errors: Array[String]) -> void:
 	var counts: Dictionary[String, int] = {}
 	for enemy: Variant in board.enemies:
 		if enemy is not Array or enemy.is_empty() or enemy[0] is not String:
-			errors.append("적 %s 이 [종류, x, y] 가 아님" % [enemy])
+			errors.append("적 %s 이 [종류, x, y] 또는 [종류, x, y, \"elite\"] 가 아님" % [enemy])
 			continue
 		var type: String = enemy[0]
 		counts[type] = counts.get(type, 0) + 1
 		if not Balance.ENEMY_HP.has(StringName(type)):
 			errors.append("모르는 적 %s" % type)
+		if enemy.size() == 4 and enemy[3] is String and enemy[3] == StageCatalog.ELITE:
+			enemy = enemy.slice(0, 3)
 		_check_unit_cell(type, enemy, 1, owners, errors)
 	for type: String in counts:
 		if counts[type] > SAME_ENEMY_MAX:

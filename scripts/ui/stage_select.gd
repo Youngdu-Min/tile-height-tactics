@@ -1,6 +1,6 @@
 class_name StageSelect
 extends ColorRect
-## 스테이지 선택 화면. 진행은 메모리에만 있다.
+## 스테이지 선택 화면
 
 signal stage_chosen(index: int)
 signal unlock_all_requested

@@ -99,7 +99,7 @@ alignment = 1
 [node name="Title" type="HBoxContainer" parent="Row/Column"]
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Row/Column/Title"]
 unique_name_in_owner = true
@@ -116,13 +116,9 @@ texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Attack" type="TextureRect" parent="Row/Column/Title"]
+[node name="Slot" type="Control" parent="Row/Column/Title"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(18, 18)
-size_flags_vertical = 4
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Hp" type="Control" parent="Row/Column"]
 unique_name_in_owner = true
@@ -130,3 +126,8 @@ mouse_filter = 2
 script = ExtResource("2")
 pip_size = Vector2(8, 9)
 color = Color(0.286, 0.627, 1, 1)
+
+[node name="Weapons" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 0

@@ -9,6 +9,7 @@ const SHAPES: Dictionary[StringName, StringName] = {
 const BIND_ICON: Texture2D = preload("res://assets/icons/binder.svg")
 const DEATH: Color = Color("ff4a3d")
 const AIM: Color = Color("00e5ff")
+const ELITE: Color = Color("ffd24a")
 
 
 static func shape(canvas: CanvasItem, kind: StringName, center: Vector2, radius: float, color: Color) -> void:
@@ -43,6 +44,16 @@ static func token(canvas: CanvasItem, type: StringName, center: Vector2, radius:
 	canvas.draw_circle(center, radius, color.darkened(0.25), true, -1.0, true)
 	canvas.draw_circle(center, radius, Color.BLACK, false, 1.5, true)
 	shape(canvas, SHAPES[type], center, radius * 0.5, Color.WHITE)
+
+
+## 정예 표시: 금색 왕관
+static func elite(canvas: CanvasItem, center: Vector2, radius: float) -> void:
+	var points: PackedVector2Array = []
+	for point: Vector2 in [Vector2(-1.0, 0.75), Vector2(-1.0, -0.6), Vector2(-0.45, 0.0), Vector2(0.0, -0.9), Vector2(0.45, 0.0), Vector2(1.0, -0.6), Vector2(1.0, 0.75)]:
+		points.append(center + point * radius)
+	canvas.draw_colored_polygon(points, ELITE)
+	points.append(points[0])
+	canvas.draw_polyline(points, Color.BLACK, 1.5, true)
 
 
 static func arrow_head(canvas: CanvasItem, tip: Vector2, angle: float, size_px: float, color: Color) -> void:
@@ -92,3 +103,18 @@ static func crack(canvas: CanvasItem, area: Rect2, stage: int) -> void:
 		var middle: Vector2 = area.get_center() + Vector2.from_angle(angle) * area.size.x * 0.2
 		var end: Vector2 = middle + Vector2.from_angle(angle + (0.6 if branch % 2 == 0 else -0.6)) * area.size.x * 0.22
 		canvas.draw_polyline([area.get_center(), middle, end], Color(0.09, 0.05, 0.03, 0.9), area.size.x * (0.03 + 0.012 * stage), true)
+
+
+## 머리와 몸통만 있는 말 모양. feet 는 발이 닿는 점이다.
+static func pawn(canvas: CanvasItem, feet: Vector2, height: float, color: Color) -> void:
+	var outline: Color = Color(0.0, 0.0, 0.0, 0.75)
+	var head: Vector2 = feet - Vector2(0.0, height * 0.76)
+	var body: PackedVector2Array = []
+	for point: Vector2 in [Vector2(-0.3, -0.06), Vector2(-0.13, -0.62), Vector2(0.13, -0.62), Vector2(0.3, -0.06), Vector2(0.16, 0.02), Vector2(-0.16, 0.02)]:
+		body.append(feet + point * height)
+	var edge: PackedVector2Array = body.duplicate()
+	edge.append(body[0])
+	canvas.draw_polyline(edge, outline, 2.5, true)
+	canvas.draw_circle(head, height * 0.24 + 1.25, outline, true, -1.0, true)
+	canvas.draw_colored_polygon(body, color)
+	canvas.draw_circle(head, height * 0.24, color, true, -1.0, true)

@@ -4,7 +4,7 @@
 
 8×8 타일의 높이를 올리고 내려 적을 떨어뜨리는 턴제 전술 퍼즐입니다. 유닛의 무기와 카드로 지형을 바꾸고, 적을 전멸시키면 승리합니다. 스테이지는 9개입니다.
 
-개발 중인 버전입니다. 효과음은 있지만 배경음악과 진행 저장은 아직 없습니다.
+개발 중인 버전입니다. 효과음은 있지만 배경음악은 아직 없습니다. 진행은 자동으로 저장됩니다.
 
 ## 실행
 
@@ -17,7 +17,8 @@
 | 입력 | 동작 |
 | --- | --- |
 | 왼쪽 클릭 | 선택, 이동, 공격, 적 정보 |
-| 고른 아군 옆의 버튼 클릭, 고른 아군을 다시 클릭 | 무기 바꿔 잡기 |
+| 1 / 2, 왼쪽 무기 버튼 | 무기 잡기, 다시 누르면 놓기 |
+| 고른 아군을 다시 클릭 | 무기 바꿔 잡기 |
 | 오른쪽 클릭 | 취소 |
 | Esc | 메뉴 |
 | Backspace | 턴 종료 |
@@ -51,7 +52,8 @@ godot --headless --path . -s res://tests/replay_web_trace.gd
 | 효과음 (`assets/sounds`, 파일별 출처는 `CREDITS.txt`) | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx), [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx), rubberduck | CC0 1.0 |
 | 천둥 소리 (`assets/sounds/thunder_3113.ogg`) | [Thunder #2](https://bigsoundbank.com/thunder-2-s3113.html), Joseph SARDIN & Axeline T., BigSoundBank | CC0 1.0 |
 | 나눔고딕 | NHN Corporation | SIL OFL 1.1 |
-| 아이콘 (`assets/icons`) | AI로 생성 | AI 생성 이미지 |
+| 피해 아이콘 (`assets/icons/damage.svg`) | [Board Game Icons](https://kenney.nl/assets/board-game-icons), Kenney (www.kenney.nl) | CC0 1.0 |
+| 그 밖의 아이콘 (`assets/icons`) | AI로 생성 | AI 생성 이미지 |
 
 Godot Engine으로 만들었습니다(MIT License, https://godotengine.org/license).
 

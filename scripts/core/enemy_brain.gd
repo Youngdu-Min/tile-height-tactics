@@ -66,7 +66,7 @@ static func execute(state: BattleState, enemy: BattleUnit) -> bool:
 		state.add_log("%s 막힘 (%d,%d)" % [enemy.display_name, intent.target.x, intent.target.y])
 	else:
 		state.events.append(BattleEvent.create(BattleEvent.Kind.ATTACK, intent.target, enemy.id))
-		state.damage(target, Balance.ENEMY_DAMAGE[enemy.type], &"enemy")
+		state.damage(target, enemy.attack_damage(), &"enemy")
 		if enemy.type == &"charge" and not target.is_dead:
 			state.knock_back(target, (intent.target - enemy.cell).sign(), Balance.CHARGE_KNOCKBACK)
 	return false
@@ -146,7 +146,7 @@ static func _charge(state: BattleState, enemy: BattleUnit, direction: Vector2i) 
 	elif run.hit:
 		state.add_log("%s → %s 돌진" % [enemy.display_name, run.hit.display_name])
 		state.events.append(BattleEvent.create(BattleEvent.Kind.ATTACK, run.hit.cell, enemy.id))
-		state.damage(run.hit, Balance.ENEMY_DAMAGE[enemy.type], &"enemy")
+		state.damage(run.hit, enemy.attack_damage(), &"enemy")
 		if not run.hit.is_dead:
 			state.knock_back(run.hit, direction, Balance.CHARGE_KNOCKBACK)
 	else:

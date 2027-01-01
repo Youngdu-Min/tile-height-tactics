@@ -1,6 +1,6 @@
 class_name EnemyAttacks
 extends RefCounted
-## 적 종류마다 쓰는 공격과, 평지에서 닿는 칸·피해·때릴 수 있는 높이. 판정은 EnemyBrain 의 규칙을 그대로 쓴다.
+## 적 종류마다 쓰는 공격과, 평지에서 닿는 칸·때릴 수 있는 높이. 판정은 EnemyBrain 의 규칙을 그대로 쓴다.
 
 const OF: Dictionary[StringName, Array] = {
 	&"melee": [&"slash"], &"direct": [&"shot"], &"arc": [&"lob"], &"charge": [&"rush"],
@@ -9,12 +9,13 @@ const NAMES: Dictionary[StringName, String] = {&"slash": "베기", &"shot": "사
 const FLAT_HEIGHT: int = 1
 
 
-## 적이 선 칸에서 떨어진 거리 → 피해. 보드 밖까지 닿으므로 구석에서 한쪽만 재고 상하좌우로 뒤집는다.
-static func damages(type: StringName, attack: StringName) -> Dictionary[Vector2i, int]:
-	var result: Dictionary[Vector2i, int] = {}
+## 공격이 닿는 칸을 적이 선 칸에서 떨어진 거리로. 보드 밖까지 닿으므로 구석에서 한쪽만 재고 상하좌우로 뒤집는다.
+static func offsets(type: StringName, attack: StringName) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
 	for cell: Vector2i in _cells(_flat_state(), type, attack):
 		for side: Vector2i in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-			result[cell * side] = Balance.ENEMY_DAMAGE[type]
+			if not result.has(cell * side):
+				result.append(cell * side)
 	return result
 
 

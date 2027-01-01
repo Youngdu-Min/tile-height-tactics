@@ -17,6 +17,13 @@ func show_height(place: String, is_lit: bool) -> void:
 	queue_redraw()
 
 
+## 눈에 띄게 커졌다 작아지는 정도(0~1)
+func glow(amount: float) -> void:
+	pivot_offset = size / 2.0
+	scale = Vector2.ONE * (1.0 + amount * 0.45)
+	self_modulate = Color.WHITE * (1.0 + amount * 0.6)
+
+
 func _draw() -> void:
 	var reach: Vector2 = Vector2.from_angle(deg_to_rad(angle)) * size.x * 0.46
 	var color: Color = LIT if m_is_lit else UNLIT

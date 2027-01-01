@@ -4,13 +4,13 @@ extends Node
 
 const TOP_MARGIN: float = 8.0
 const BOTTOM_MARGIN: float = 196.0
-## 왼쪽 아군 목록에서 커진 칸의 오른쪽 끝
-const ROSTER_WIDTH: float = 200.0
+## 왼쪽 아군 목록에서 가장 넓게 펼친 칸(포박병)의 오른쪽 끝에 여백을 더한 값
+const ROSTER_WIDTH: float = 311.0
 const PILE_STAGE_INDEX: int = 2
 
 var m_battle: Battle
 var m_selection: BoardMarks.Selection = BoardMarks.Selection.new()
-var m_unlocked_count: int = 1
+var m_unlocked_count: int = Progress.load_unlocked()
 var m_is_animated: bool = true
 var m_is_showing_intents: bool = false
 ## 디버그 높이 편집. 0이면 꺼져 있다.
@@ -24,7 +24,6 @@ var m_is_discard_nudged: bool = false
 @onready var m_action_bar: ActionBar = %ActionBar
 @onready var m_side_panel: SidePanel = %SidePanel
 @onready var m_roster: UnitRoster = %Roster
-@onready var m_unit_actions: UnitActions = %UnitActions
 @onready var m_aims: AimsPanel = %AimsPanel
 @onready var m_turn_panel: TurnPanel = %TurnPanel
 @onready var m_enemy_card: EnemyCard = %EnemyCard
@@ -51,10 +50,8 @@ func _ready() -> void:
 	m_menu.stage_list_requested.connect(_open_stage_select)
 	m_menu.retry_requested.connect(_retry)
 	m_roster.unit_chosen.connect(_on_roster_chosen)
-	m_unit_actions.setup(m_board, m_action_bar.hand, [m_roster, m_aims, %TurnPanel/Buttons, %TurnPanel/Clock, m_tile_info, m_side_panel, %Tutorial/Guide])
-	m_unit_actions.action_chosen.connect(_on_action_chosen)
-	m_unit_actions.action_hovered.connect(_on_action_hovered)
-	m_unit_actions.cancelled.connect(_cancel)
+	m_roster.action_chosen.connect(_on_action_chosen)
+	m_roster.action_hovered.connect(_on_action_hovered)
 	m_action_bar.hand.card_grabbed.connect(_on_card_grabbed)
 	m_action_bar.hand.card_hovered.connect(_on_action_hovered)
 	m_action_bar.hand.card_dragged.connect(m_overlay.point_at)
@@ -76,7 +73,7 @@ func _ready() -> void:
 	m_intro.stage_list_requested.connect(_open_stage_select)
 	m_stage_select.stage_chosen.connect(_start_stage)
 	m_stage_select.unlock_all_requested.connect(_unlock_all)
-	m_tutorial.setup(m_board, m_action_bar, m_turn_panel, m_unit_actions)
+	m_tutorial.setup(m_board, m_action_bar, m_turn_panel, m_roster, m_enemy_card)
 	m_tutorial.step_started.connect(_on_tutorial_step_started)
 	m_tutorial.skipped.connect(_open_stage_select)
 	m_tutorial.next_requested.connect(_start_stage.bind(0))
@@ -113,6 +110,10 @@ func _input(event: InputEvent) -> void:
 			m_board.rig.rotate_view(-1)
 		KEY_E:
 			m_board.rig.rotate_view(1)
+		KEY_1, KEY_KP_1:
+			m_roster.press_weapon(0)
+		KEY_2, KEY_KP_2:
+			m_roster.press_weapon(1)
 		KEY_TAB:
 			_toggle_numbers()
 		KEY_SPACE:
@@ -192,6 +193,7 @@ func _on_tutorial_step_started(keeps_selection: bool) -> void:
 	_refresh()
 
 
+## 개발용이라 저장하지 않는다.
 func _unlock_all() -> void:
 	m_unlocked_count = StageCatalog.all().size()
 	m_stage_select.open(m_unlocked_count)
@@ -225,7 +227,6 @@ func _refresh() -> void:
 	if m_selection.enemy_id >= 0 and state.units[m_selection.enemy_id].is_dead:
 		m_selection.enemy_id = -1
 	m_roster.update_state(state, m_selection)
-	_update_unit_actions()
 	m_aims.update_state(m_battle)
 	m_turn_panel.update_state(state)
 	m_enemy_card.show_enemy(state, m_selection.enemy_id)
@@ -238,7 +239,9 @@ func _refresh() -> void:
 		m_tutorial.update_state(m_battle, m_selection)
 	elif state.is_over() and not m_result.visible:
 		if state.is_won:
-			m_unlocked_count = maxi(m_unlocked_count, mini(m_battle.stage_index + 2, StageCatalog.all().size()))
+			var reached: int = mini(m_battle.stage_index + 2, StageCatalog.all().size())
+			m_unlocked_count = maxi(m_unlocked_count, reached)
+			Progress.save_unlocked(reached)
 		m_result.open(m_battle)
 		m_board.sounds.play_sound(&"win" if state.is_won else &"lose")
 	_nudge_piles()
@@ -256,17 +259,6 @@ func _nudge_piles() -> void:
 		m_action_bar.nudge_discard(0.8)
 
 
-## 카드를 잡았거나 더 공격할 수 없으면 숨긴다. 재생 중에는 _show_result 가 숨긴다.
-func _update_unit_actions() -> void:
-	var unit: BattleUnit = m_battle.state.units[m_selection.unit_id] if m_selection.unit_id >= 0 else null
-	var usable: Array[StringName] = []
-	if unit and WeaponRules.can_use(m_battle.state, unit) and not CardRules.ALL.has(m_selection.mode):
-		for weapon: StringName in WeaponRules.OF[unit.type]:
-			if m_tutorial.allows_weapon(weapon):
-				usable.append(weapon)
-	m_unit_actions.show_unit(unit, m_selection.mode, usable)
-
-
 func _refresh_board() -> void:
 	if not m_board.timeline:
 		m_board.refresh(m_battle.state, BoardMarks.build(m_battle.state, m_selection))
@@ -278,8 +270,7 @@ func _refresh_board() -> void:
 ## 규칙은 이미 실행됐다. before 는 실행 직전의 복제본이다.
 func _show_result(before: BattleState, is_turn_end: bool = false) -> void:
 	if _is_playing_events() and not m_battle.state.events.is_empty():
-		m_roster.update_selection(m_battle.state, m_selection)
-		m_unit_actions.hide()
+		m_roster.update_weapons(m_battle.state, m_selection)
 		if not is_turn_end:  # 새 손패는 적의 차례가 끝난 뒤에 뽑아 보인다
 			m_action_bar.update_state(m_battle.state, m_selection)
 		m_board.play(before, m_battle.state.events)
@@ -397,7 +388,10 @@ func _on_action_chosen(action_id: StringName) -> void:
 		return
 	m_selection.hovered_action = &""
 	if m_selection.mode == action_id:
-		_cancel()
+		if action_id == _default_mode():  # 이동한 뒤 저절로 잡힌 무기는 놓지 않는다. 놓으면 아군 선택까지 풀린다
+			_refresh()
+		else:
+			_cancel()
 		return
 	m_selection.picks = []
 	m_selection.mode = action_id

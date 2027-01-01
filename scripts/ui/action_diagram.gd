@@ -6,14 +6,16 @@ const TILE_MATERIAL: ShaderMaterial = preload("res://assets/materials/tile.tres"
 ## 한 층의 높이(반너비의 배수)
 const LEVEL: float = 0.5
 const FLATTEN: Vector2 = Vector2(1.0, 0.5)
+## 적 공격 그림에서 적이 선 칸. 범위의 빨강과 밝기로도 구분되게 어둡다.
+const ATTACKER: Color = Color("4a060c")
 const EDGE: Color = Color(0.0, 0.0, 0.0, 0.35)
 
 var m_state: BattleState
 var m_preview: ActionPreview
 var m_size: Vector2i
 var m_areas: Dictionary[Vector2i, Color] = {}
-## 칸 위에 적을 피해. 적 공격 그림에만 쓴다.
-var m_damages: Dictionary[Vector2i, int] = {}
+## 적 공격 그림에서 적이 선 칸. 다른 그림에서는 NO_CELL
+var m_attacker: Vector2i = BoardMarks.NO_CELL
 ## 그림에서 가장 낮은 칸의 높이. 그 아래는 그리지 않는다.
 var m_floor: int
 ## 칸 마름모의 반너비
@@ -43,16 +45,17 @@ func setup(action_id: StringName, scene: Dictionary) -> void:
 		_mark(m_preview.wet_cells, BoardView.WET)
 
 
-## 평지에서 적의 공격이 닿는 칸과 피해. 적이 한가운데에 있다.
+## 평지에서 적의 공격이 닿는 칸. 적은 한가운데의 어두운 칸에 흰 말로 세운다.
 func setup_attack(type: StringName, attack: StringName) -> void:
-	m_damages = EnemyAttacks.damages(type, attack)
+	var offsets: Array[Vector2i] = EnemyAttacks.offsets(type, attack)
 	var reach: int = 2
-	for offset: Vector2i in m_damages:
+	for offset: Vector2i in offsets:
 		reach = maxi(reach, maxi(offset.x, offset.y))
 	m_size = Vector2i.ONE * (reach * 2 + 1)
-	m_state = _build_state({"map": [str(EnemyAttacks.FLAT_HEIGHT)], "units": [[String(type), reach, reach]]})
+	m_state = _build_state({"map": [str(EnemyAttacks.FLAT_HEIGHT)], "units": []})
+	m_attacker = Vector2i(reach, reach)
 	m_areas.clear()
-	_mark(m_damages.keys().map(func(offset: Vector2i) -> Vector2i: return offset + m_state.units[0].cell), BoardView.RED)
+	_mark(offsets.map(func(offset: Vector2i) -> Vector2i: return offset + m_attacker), BoardView.RED)
 	queue_redraw()
 
 
@@ -87,14 +90,14 @@ func _draw() -> void:
 	# 유닛과 글자는 앞 블록에 가리지 않게 블록을 다 그린 뒤에 세운다.
 	for unit: BattleUnit in m_state.units:
 		Glyphs.token(self, unit.type, _stand(unit.cell), _radius())
-	for offset: Vector2i in m_damages:
-		_draw_text(str(m_damages[offset]), offset + m_state.units[0].cell, m_half, Color.WHITE)
+	if m_attacker != BoardMarks.NO_CELL:
+		Glyphs.pawn(self, _top(m_attacker), clampf(m_half * 1.6, 18.0, 30.0), Color.WHITE)
 	if m_preview:
 		for cell: Vector2i in m_preview.new_heights:
 			if not m_state.unit_at(cell):
 				_draw_text("%+d" % (m_preview.new_heights[cell] - _height(cell)), cell, m_half * 0.9, BoardOverlay.NEW_HEIGHT)
 		_draw_result()
-	elif not m_areas.is_empty() and not m_state.units[0].is_player and m_areas.has(m_state.units[0].cell):  # 홍수에 잠긴 유닛
+	elif m_attacker == BoardMarks.NO_CELL and not m_areas.is_empty() and not m_state.units[0].is_player and m_areas.has(m_state.units[0].cell):  # 홍수에 잠긴 유닛
 		Glyphs.cross(self, _stand(m_state.units[0].cell), _radius() * 0.8, Glyphs.DEATH)
 
 
@@ -110,7 +113,7 @@ func _cells() -> Array[Vector2i]:
 
 ## 적 공격 그림은 보드보다 넓은 평지다.
 func _height(cell: Vector2i) -> int:
-	return EnemyAttacks.FLAT_HEIGHT if not m_damages.is_empty() else m_state.height(cell)
+	return EnemyAttacks.FLAT_HEIGHT if m_attacker != BoardMarks.NO_CELL else m_state.height(cell)
 
 
 ## 블록과 그 위에 선 것까지 모두 들어오는 가장 큰 크기로 맞춘다.
@@ -161,6 +164,8 @@ func _draw_cell(cell: Vector2i, color: Color) -> void:
 		draw_polyline([line - Vector2(half.x, 0.0), line + Vector2(0.0, half.y), line + Vector2(half.x, 0.0)], EDGE, 1.0, true)
 	if m_areas.has(cell):
 		draw_colored_polygon(Glyphs.diamond(top, half), Color(m_areas[cell], 0.45))
+	if cell == m_attacker:
+		draw_colored_polygon(Glyphs.diamond(top, half), ATTACKER)
 	var outline: PackedVector2Array = Glyphs.diamond(top, half)
 	outline.append(outline[0])
 	draw_polyline(outline, EDGE, 1.0, true)

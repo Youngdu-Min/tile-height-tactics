@@ -111,6 +111,8 @@ func load_battle(battle_state: BattleState) -> void:
 	m_units.clear()
 	for unit: BattleUnit in battle_state.units:
 		var view: UnitView = UnitView.create(unit.type, unit.is_player)
+		if unit.is_elite:
+			view.scale = Vector3.ONE * UnitView.ELITE_SCALE
 		m_unit_root.add_child(view)
 		m_units[unit.id] = view
 		view.face(_direction_to_nearest_foe(battle_state, unit), true)
